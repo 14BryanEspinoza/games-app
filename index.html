@@ -27,7 +27,7 @@
     <!-- jQuery -->
     <script src="node_modules/jquery/dist/jquery.min.js" defer></script>
     <!-- JS -->
-    <script src="Js/main.js" defer></script>
+    <script src="Js/main.js" type="module" defer></script>
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css" />
     <!-- Icon -->
@@ -176,17 +176,7 @@
                     id="keyboard"
                     class="d-flex flex-wrap justify-content-center gap-2"
                   >
-                    <!-- Letras generadas por JS, por ahora una estructura de placeholder -->
-                    <button class="btn btn-outline-primary keyboard-key">
-                      A
-                    </button>
-                    <button class="btn btn-outline-primary keyboard-key">
-                      B
-                    </button>
-                    <button class="btn btn-outline-primary keyboard-key">
-                      C
-                    </button>
-                    <!-- ... more letters -->
+                    <!-- Las letras se generan dinámicamente desde main.js -->
                   </div>
                 </div>
 
