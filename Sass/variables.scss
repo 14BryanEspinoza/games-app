@@ -1,0 +1,20 @@
+// --- Color Palette (Modern Dark Theme) ---
+$primary-color: #00d2ff; // Neon Blue
+$secondary-color: #38b6ff; // Sky Blue
+$accent-color: #ff007a; // Accent Pink for errors
+$bg-dark: #0f172a; // Slate 900
+$bg-card: rgba(30, 41, 59, 0.7); // Translucent Slate
+$text-light: #f8fafc;
+$text-muted: #94a3b8;
+
+// --- Typography ---
+$font-family-main:
+  'Inter',
+  system-ui,
+  -apple-system,
+  sans-serif;
+
+// --- Spacing & Borders ---
+$border-radius-lg: 1rem;
+$glass-blur: 12px;
+$glass-border: 1px solid rgba(255, 255, 255, 0.1);

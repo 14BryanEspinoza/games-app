@@ -8,7 +8,9 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:scss": "sass Sass/style.scss css/style.css",
+    "watch:scss": "sass Sass/style.scss css/style.css --watch"
   },
   "keywords": [],
   "author": "",

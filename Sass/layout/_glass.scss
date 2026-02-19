@@ -1,0 +1,8 @@
+@use '../variables' as var;
+
+.glass-container {
+  backdrop-filter: blur(var.$glass-blur);
+  border: var.$glass-border;
+  background: var.$bg-card;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}

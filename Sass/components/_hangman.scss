@@ -1,0 +1,19 @@
+@use '../variables' as var;
+
+.hangman-svg {
+  .svg-part {
+    stroke: var.$text-light;
+    stroke-width: 4;
+    stroke-linecap: round;
+    fill: none;
+    transition: opacity 0.5s ease;
+
+    &.rope {
+      stroke: #d97706; // Brownish
+    }
+
+    &.head {
+      fill: none;
+    }
+  }
+}

@@ -1,5 +1,10 @@
-@use 'variables';
+@use 'variables' as var;
 @use 'mixins';
 
 // --- Orquestación de Módulos ---
+@forward 'base/global';
+@forward 'layout/glass';
+@forward 'components/hangman';
+@forward 'components/word';
+@forward 'components/keyboard';
 @forward 'bootstrap';
