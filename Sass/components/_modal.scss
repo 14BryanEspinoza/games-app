@@ -1,0 +1,25 @@
+@use '../variables' as *;
+
+.modal-content.glass {
+  background: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(0, 163, 255, 0.2);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  color: $text-color;
+}
+
+#modalIcon {
+  text-shadow: 0 0 20px rgba(0, 163, 255, 0.5);
+}
+
+.modal-win {
+  #modalTitle, #modalIcon {
+    color: #00ff88; // Neon Green
+  }
+}
+
+.modal-loss {
+  #modalTitle, #modalIcon {
+    color: $primary-color; // Neon Blue/Cyan
+  }
+}

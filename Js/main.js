@@ -5,6 +5,9 @@ import {
   displayWordPlaceholder,
   updateWordDisplay,
   showHangmanPart,
+  updateScoreDisplay,
+  resetHangmanVisual,
+  showGameModal,
 } from './modules/ui.js';
 
 $(() => {
@@ -59,7 +62,16 @@ $(() => {
       .every((letter) => gameState.guessedLetters.includes(letter));
 
     if (isWin) {
-      setTimeout(() => alert('¡Felicidades! Has ganado.'), 200);
+      // Incrementar puntuación
+      gameState.score += 100;
+      updateScoreDisplay(gameState.score);
+
+      showGameModal({
+        title: '¡Victoria!',
+        message: `¡Increíble! Has adivinado la palabra: <strong>${gameState.secretWord}</strong>`,
+        icon: '🏆',
+        type: 'win',
+      });
     }
   };
 
@@ -68,27 +80,41 @@ $(() => {
    */
   const checkLoss = () => {
     if (gameState.mistakes >= gameState.maxMistakes) {
-      setTimeout(() => alert(`Has perdido. La palabra era: ${gameState.secretWord}`), 200);
+      showGameModal({
+        title: 'Fin de la Partida',
+        message: `Te has quedado sin intentos. La palabra era: <strong>${gameState.secretWord}</strong>`,
+        icon: '💀',
+        type: 'loss',
+      });
     }
+  };
+
+  /**
+   * Maneja el reinicio del juego.
+   */
+  const handleReset = () => {
+    initGame();
   };
 
   /**
    * Inicializa una nueva instancia del juego.
    */
   const initGame = () => {
-    // 1. Selecciona una palabra aleatoria
+    // 1. Datos iniciales
     gameState.secretWord = getRandomWord();
     gameState.guessedLetters = [];
     gameState.mistakes = 0;
 
-    console.log('Palabra seleccionada (Debug):', gameState.secretWord);
-
     // 2. Configura la interfaz de usuario
     displayWordPlaceholder(gameState.secretWord.length);
     createKeyboard(ALPHABET, handleKeyClick);
-
-    console.log('Juego inicializado correctamente.');
+    resetHangmanVisual();
+    updateScoreDisplay(gameState.score);
   };
+
+  // --- Eventos ---
+  $('#btnReset').on('click', handleReset);
+  $('#btnModalReset').on('click', handleReset);
 
   // Inicia el juego
   initGame();

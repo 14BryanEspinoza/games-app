@@ -96,3 +96,47 @@ export const showHangmanPart = (mistakes) => {
     $(`.svg-part.${partClass}`).removeClass('d-none');
   }
 };
+
+/**
+ * Actualiza el marcador en la interfaz.
+ * @param {number} score - Puntuación actual.
+ */
+
+export const updateScoreDisplay = (score) => {
+  // Actualiza el marcador
+  $('#score').text(score);
+};
+
+/**
+ * Resetea el dibujo del ahorcado (oculta todas las partes).
+ */
+
+export const resetHangmanVisual = () => {
+  // Ocultamos las partes dinámicas del cuerpo
+  $(
+    '.svg-part.head, .svg-part.body, .svg-part.arm-l, .svg-part.arm-r, .svg-part.leg-l, .svg-part.leg-r'
+  ).addClass('d-none');
+};
+
+/**
+ * Muestra el modal de fin de juego con contenido dinámico.
+ * @param {Object} config - Configuración del modal (title, message, icon, type).
+ */
+
+export const showGameModal = ({ title, message, icon, type }) => {
+  // Selecciona el modal
+  const $modalEl = $('#gameModal');
+  const $modalContent = $modalEl.find('.modal-content');
+
+  // Actualiza el contenido
+  $('#modalTitle').html(title);
+  $('#modalMessage').html(message);
+  $('#modalIcon').html(icon);
+
+  // Limpia clases anteriores y añade la nueva
+  $modalContent.removeClass('modal-win modal-loss').addClass(`modal-${type}`);
+
+  // Muestra el modal usando la API de Bootstrap
+  const modalInstance = window.bootstrap.Modal.getOrCreateInstance($modalEl[0]);
+  modalInstance.show();
+};
