@@ -13,7 +13,7 @@ const WORDS = [
   'INTERFAZ',
   'ESTRUCTURA',
   'COMPONENTE',
-  'MODULAR'
+  'MODULAR',
 ];
 
 /**

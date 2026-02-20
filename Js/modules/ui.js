@@ -44,9 +44,7 @@ export const displayWordPlaceholder = (length) => {
 
   // Crea los guiones
   for (let i = 0; i < length; i++) {
-    const $span = $('<span>')
-      .addClass('word-letter')
-      .text('_');
+    const $span = $('<span>').addClass('word-letter').text('_');
 
     // Agrega los guiones al contenedor
     $wordContainer.append($span);

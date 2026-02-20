@@ -13,13 +13,15 @@
 }
 
 .modal-win {
-  #modalTitle, #modalIcon {
+  #modalTitle,
+  #modalIcon {
     color: #00ff88; // Neon Green
   }
 }
 
 .modal-loss {
-  #modalTitle, #modalIcon {
+  #modalTitle,
+  #modalIcon {
     color: $primary-color; // Neon Blue/Cyan
   }
 }
