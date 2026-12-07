@@ -1,0 +1,12 @@
+export const HANGMAN_WORDS: readonly string[] = [
+  'JAVASCRIPT',
+  'BOOTSTRAP',
+  'JQUERY',
+  'FRONTEND',
+  'PROGRAMACION',
+  'DESARROLLO',
+  'INTERFAZ',
+  'ESTRUCTURA',
+  'COMPONENTE',
+  'MODULAR',
+];
