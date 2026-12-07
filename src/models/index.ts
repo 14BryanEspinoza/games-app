@@ -1,4 +1,5 @@
 export * from './game';
+export * from './gameCatalog';
 export * from './hangman';
 export * from './maze';
 export * from './rps';
