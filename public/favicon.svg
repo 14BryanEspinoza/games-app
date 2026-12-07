@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Games App">
+  <rect width="64" height="64" rx="16" fill="#0f172a" />
+  <rect x="13" y="22" width="38" height="22" rx="11" fill="none" stroke="#00d2ff" stroke-width="4" />
+  <rect x="20" y="30" width="9" height="4" rx="1" fill="#00d2ff" />
+  <rect x="22.5" y="27.5" width="4" height="9" rx="1" fill="#00d2ff" />
+  <circle cx="41" cy="30" r="2.6" fill="#ff007a" />
+  <circle cx="46.5" cy="35" r="2.6" fill="#00ff88" />
+</svg>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Arcade de minijuegos con React 19, TypeScript y Tailwind CSS v4: Piedra, Papel o Tijera, Lagarto y Spock, Ahorcado y Laberinto."
+    />
+    <meta
+      name="keywords"
+      content="minijuegos, piedra papel tijera, lagarto spock, ahorcado, laberinto, react, typescript, tailwind css"
+    />
+    <meta name="author" content="Bryan Espinoza" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:title" content="Games App — arcade de minijuegos" />
+    <meta
+      property="og:description"
+      content="Piedra, Papel o Tijera, Lagarto y Spock, Ahorcado y Laberinto en una sola app."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_NI" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#0f172a" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script>
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (error) {
+          theme = null;
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = 'dark';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+
+    <title>Games App — arcade de minijuegos</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
