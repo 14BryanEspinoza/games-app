@@ -1,0 +1,56 @@
+import { Link, NavLink, Outlet } from 'react-router';
+import { ThemeToggle } from '@components/Atoms/ThemeToggle';
+
+export const AppLayout = () => (
+  <div className="flex min-h-dvh flex-col bg-bg text-text">
+    <a
+      href="#contenido"
+      className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-card focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-bg"
+    >
+      Saltar al contenido
+    </a>
+
+    <header className="border-b border-border bg-surface/80 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 p-4 sm:px-6">
+        <Link
+          to="/"
+          className="text-lg font-extrabold tracking-tight text-primary"
+        >
+          Games App
+        </Link>
+
+        <nav
+          aria-label="Navegación principal"
+          className="flex items-center gap-2"
+        >
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-surface-muted text-primary'
+                  : 'text-text-muted hover:text-text'
+              }`
+            }
+          >
+            Inicio
+          </NavLink>
+
+          <ThemeToggle />
+        </nav>
+      </div>
+    </header>
+
+    <main
+      id="contenido"
+      className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6"
+    >
+      <Outlet />
+    </main>
+
+    <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-muted">
+      Games App v2 — React 19, TypeScript y Tailwind CSS v4.
+    </footer>
+  </div>
+);
