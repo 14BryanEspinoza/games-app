@@ -36,7 +36,9 @@ describe('routes', () => {
     }
   });
 
-  for (const game of GAME_CATALOG) {
+  for (const game of GAME_CATALOG.filter(
+    (entry) => entry.id === 'hangman' || entry.id === 'maze',
+  )) {
     it(`renders the placeholder for ${game.path}`, () => {
       renderAt(game.path);
 
@@ -49,6 +51,42 @@ describe('routes', () => {
       ).toBeInTheDocument();
     });
   }
+
+  for (const game of GAME_CATALOG.filter(
+    (entry) => entry.id === 'rps-classic' || entry.id === 'rps-advanced',
+  )) {
+    it(`renders the real RPS screen for ${game.path}`, () => {
+      renderAt(game.path);
+
+      expect(
+        screen.getByRole('heading', { level: 1, name: game.title }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Piedra' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('En construcción')).not.toBeInTheDocument();
+    });
+  }
+
+  it('limits the classic screen to three choices', () => {
+    renderAt('/rps/classic');
+
+    expect(screen.getByRole('button', { name: 'Tijera' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Lagarto' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Spock' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders the full choice set on the advanced screen', () => {
+    renderAt('/rps/advanced');
+
+    for (const label of ['Piedra', 'Papel', 'Tijera', 'Lagarto', 'Spock']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+    }
+  });
 
   it('renders the not-found page for an unknown path', () => {
     renderAt('/no-existe');
