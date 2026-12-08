@@ -36,20 +36,6 @@ describe('routes', () => {
     }
   });
 
-  for (const game of GAME_CATALOG.filter((entry) => entry.id === 'maze')) {
-    it(`renders the placeholder for ${game.path}`, () => {
-      renderAt(game.path);
-
-      expect(
-        screen.getByRole('heading', { level: 1, name: game.title }),
-      ).toBeInTheDocument();
-      expect(screen.getByText('En construcción')).toBeInTheDocument();
-      expect(
-        screen.getByText('Este juego estará disponible muy pronto.'),
-      ).toBeInTheDocument();
-    });
-  }
-
   it('renders the real Hangman screen for /hangman', () => {
     renderAt('/hangman');
 
@@ -58,6 +44,18 @@ describe('routes', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Nueva palabra' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('En construcción')).not.toBeInTheDocument();
+  });
+
+  it('renders the real Maze screen for /maze', () => {
+    renderAt('/maze');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Laberinto' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Nuevo laberinto' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('En construcción')).not.toBeInTheDocument();
   });
@@ -115,7 +113,7 @@ describe('routes', () => {
     ).toHaveAttribute('href', '/');
   });
 
-  it('navigates to a game placeholder when a card is clicked', async () => {
+  it('navigates to the maze screen when its card is clicked', async () => {
     renderAt('/');
 
     fireEvent.click(screen.getByRole('link', { name: /laberinto/i }));

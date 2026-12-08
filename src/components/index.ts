@@ -4,6 +4,8 @@ export * from './Molecules/HangmanFigure';
 export * from './Molecules/HangmanKeyboard';
 export * from './Molecules/HangmanStatus';
 export * from './Molecules/HangmanWord';
+export * from './Molecules/MazeBoard';
+export * from './Molecules/MazeControls';
 export * from './Molecules/RpsChoiceGrid';
 export * from './Molecules/RpsRoundResult';
 export * from './Molecules/RpsScoreboard';
