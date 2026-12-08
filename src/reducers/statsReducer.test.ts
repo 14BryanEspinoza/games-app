@@ -20,6 +20,7 @@ describe('createStatsState', () => {
         draws: 0,
         bestStreak: 0,
         currentStreak: 0,
+        bestScore: 0,
       });
     }
 
@@ -58,6 +59,7 @@ describe('statsReducer', () => {
         draws: 0,
         bestStreak: 1,
         currentStreak: 1,
+        bestScore: 0,
       });
     });
 
@@ -73,6 +75,7 @@ describe('statsReducer', () => {
             draws: 0,
             bestStreak: 2,
             currentStreak: 2,
+            bestScore: 0,
           },
         },
       };
@@ -90,6 +93,7 @@ describe('statsReducer', () => {
         draws: 0,
         bestStreak: 2,
         currentStreak: 0,
+        bestScore: 0,
       });
     });
 
@@ -110,6 +114,7 @@ describe('statsReducer', () => {
         draws: 1,
         bestStreak: 1,
         currentStreak: 0,
+        bestScore: 0,
       });
     });
 
@@ -137,6 +142,59 @@ describe('statsReducer', () => {
         draws: 0,
         bestStreak: 3,
         currentStreak: 0,
+        bestScore: 0,
+      });
+    });
+
+    it('raises bestScore when a win carries a higher score', () => {
+      const next = statsReducer(createStatsState(), {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'win',
+        score: 100,
+      });
+
+      expect(next.games.hangman.bestScore).toBe(100);
+    });
+
+    it('keeps the previous best when a lower score arrives', () => {
+      const state = statsReducer(createStatsState(), {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'win',
+        score: 100,
+      });
+
+      const next = statsReducer(state, {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'win',
+        score: 40,
+      });
+
+      expect(next.games.hangman.bestScore).toBe(100);
+    });
+
+    it('keeps bestScore untouched on a loss with a score', () => {
+      const state = statsReducer(createStatsState(), {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'win',
+        score: 100,
+      });
+
+      const next = statsReducer(state, {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'loss',
+        score: 20,
+      });
+
+      expect(next.games.hangman).toMatchObject({
+        played: 2,
+        wins: 1,
+        losses: 1,
+        bestScore: 100,
       });
     });
 

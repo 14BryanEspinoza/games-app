@@ -7,6 +7,8 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StatsProvider } from '@context';
+import { loadStats } from '@utils/storage';
 import { MazePage } from '@/pages/MazePage';
 
 const { FIXED_MAZE } = vi.hoisted(() => ({
@@ -26,7 +28,9 @@ vi.mock('@utils/mazeGenerator', () => ({
 const renderPage = () =>
   render(
     <MemoryRouter>
-      <MazePage />
+      <StatsProvider>
+        <MazePage />
+      </StatsProvider>
     </MemoryRouter>,
   );
 
@@ -113,6 +117,22 @@ describe('MazePage', () => {
       '¡Ganaste! Llegaste a la meta en 4 movimientos.',
     );
 
+    const persisted = loadStats();
+
+    if (persisted.status !== 'ok') {
+      throw new Error('Expected persisted stats');
+    }
+
+    expect(persisted.stats.games.maze).toEqual({
+      played: 1,
+      wins: 1,
+      losses: 0,
+      draws: 0,
+      bestStreak: 1,
+      currentStreak: 1,
+      bestScore: 0,
+    });
+
     for (const button of within(getControls()).getAllByRole('button')) {
       expect(button).toBeDisabled();
     }
@@ -128,6 +148,18 @@ describe('MazePage', () => {
     expect(getStatus()).toHaveTextContent(
       'Movimientos: 0. Posición: fila 2, columna 2.',
     );
+
+    const persisted = loadStats();
+
+    if (persisted.status !== 'ok') {
+      throw new Error('Expected persisted stats');
+    }
+
+    expect(persisted.stats.games.maze).toMatchObject({
+      played: 1,
+      wins: 0,
+      losses: 1,
+    });
   });
 
   it('links back to the hub', () => {

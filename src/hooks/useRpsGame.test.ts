@@ -1,10 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { Outcome } from '@models/game';
 import type { RpsChoice, RpsMode } from '@models/rps';
 import { useRpsGame } from '@hooks/useRpsGame';
 
-const renderGame = (mode: RpsMode, rng: () => number) =>
-  renderHook(() => useRpsGame({ mode, rng }));
+const renderGame = (
+  mode: RpsMode,
+  rng: () => number,
+  onOutcome?: (outcome: Outcome) => void,
+) => renderHook(() => useRpsGame({ mode, rng, onOutcome }));
 
 const play = (
   result: ReturnType<typeof renderGame>['result'],
@@ -103,5 +107,17 @@ describe('useRpsGame', () => {
     play(result, 'rock');
 
     expect(result.current.lastRound?.computer).toBe('spock');
+  });
+
+  it('reports win, loss and draw through onOutcome', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame('classic', () => 0, onOutcome);
+
+    play(result, 'paper');
+    play(result, 'scissors');
+    play(result, 'rock');
+
+    expect(onOutcome.mock.calls).toEqual([['win'], ['loss'], ['draw']]);
+    expect(result.current.lastRound?.outcome).toBe('draw');
   });
 });

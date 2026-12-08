@@ -1,6 +1,7 @@
 import { FaUndo } from 'react-icons/fa';
 import { Link } from 'react-router';
 import { RpsChoiceGrid, RpsRoundResult, RpsScoreboard } from '@components';
+import { useStats } from '@context';
 import { useRpsGame } from '@hooks/useRpsGame';
 import type { RpsMode } from '@models/rps';
 import { RPS_CHOICES_BY_MODE } from '@models/rps';
@@ -10,7 +11,12 @@ export const RpsPage = ({ mode }: { mode: RpsMode }) => {
   const game = getGameEntry(
     mode === 'classic' ? 'rps-classic' : 'rps-advanced',
   );
-  const { state, lastRound, play, reset } = useRpsGame({ mode });
+  const { record } = useStats();
+  const { state, lastRound, play, reset } = useRpsGame({
+    mode,
+    onOutcome: (outcome) =>
+      record(mode === 'classic' ? 'rps-classic' : 'rps-advanced', outcome),
+  });
 
   return (
     <section className="mx-auto max-w-3xl space-y-6">

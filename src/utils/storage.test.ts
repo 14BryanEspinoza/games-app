@@ -16,6 +16,7 @@ const makeStats = (overrides: Partial<GameStats> = {}): GameStats => ({
   draws: 0,
   bestStreak: 0,
   currentStreak: 0,
+  bestScore: 0,
   ...overrides,
 });
 
@@ -23,7 +24,13 @@ const sampleStats = (): ArcadeStats => ({
   games: {
     'rps-classic': makeStats({ played: 3, wins: 2, losses: 1, bestStreak: 2 }),
     'rps-advanced': makeStats(),
-    hangman: makeStats({ played: 1, wins: 1, bestStreak: 1, currentStreak: 1 }),
+    hangman: makeStats({
+      played: 1,
+      wins: 1,
+      bestStreak: 1,
+      currentStreak: 1,
+      bestScore: 100,
+    }),
     maze: makeStats({ played: 2, draws: 2 }),
   },
 });
@@ -67,6 +74,69 @@ describe('storage', () => {
 
     expect(decodeStats(raw)).toEqual({ ok: true, stats });
     expect(loadStats()).toEqual({ status: 'ok', stats });
+  });
+
+  it('fills bestScore with zero for a phase-1 payload', () => {
+    const legacy = {
+      version: 1,
+      stats: {
+        games: {
+          'rps-classic': {
+            played: 3,
+            wins: 2,
+            losses: 1,
+            draws: 0,
+            bestStreak: 2,
+            currentStreak: 0,
+          },
+          'rps-advanced': {
+            played: 0,
+            wins: 0,
+            losses: 0,
+            draws: 0,
+            bestStreak: 0,
+            currentStreak: 0,
+          },
+          hangman: {
+            played: 1,
+            wins: 1,
+            losses: 0,
+            draws: 0,
+            bestStreak: 1,
+            currentStreak: 1,
+          },
+          maze: {
+            played: 2,
+            wins: 0,
+            losses: 0,
+            draws: 2,
+            bestStreak: 0,
+            currentStreak: 0,
+          },
+        },
+      },
+    };
+    const expected: ArcadeStats = {
+      games: {
+        'rps-classic': {
+          ...legacy.stats.games['rps-classic'],
+          bestScore: 0,
+        },
+        'rps-advanced': {
+          ...legacy.stats.games['rps-advanced'],
+          bestScore: 0,
+        },
+        hangman: { ...legacy.stats.games.hangman, bestScore: 0 },
+        maze: { ...legacy.stats.games.maze, bestScore: 0 },
+      },
+    };
+    const raw = JSON.stringify(legacy);
+
+    expect(decodeStats(raw)).toEqual({ ok: true, stats: expected });
+
+    localStorage.setItem(STATS_STORAGE_KEY, raw);
+
+    expect(loadStats()).toEqual({ status: 'ok', stats: expected });
   });
 
   it('returns empty when nothing is stored', () => {

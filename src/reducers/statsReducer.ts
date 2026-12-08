@@ -5,10 +5,19 @@ import type { ArcadeStats, GameStats } from '@models/score';
 export const createStatsState = (): ArcadeStats => emptyArcadeStats();
 
 export type StatsAction =
-  | { type: 'stats/record'; gameId: GameId; outcome: Outcome }
+  | {
+      type: 'stats/record';
+      gameId: GameId;
+      outcome: Outcome;
+      score?: number;
+    }
   | { type: 'stats/reset' };
 
-const recordOutcome = (stats: GameStats, outcome: Outcome): GameStats => {
+const recordOutcome = (
+  stats: GameStats,
+  outcome: Outcome,
+  score?: number,
+): GameStats => {
   const currentStreak = outcome === 'win' ? stats.currentStreak + 1 : 0;
 
   return {
@@ -18,6 +27,7 @@ const recordOutcome = (stats: GameStats, outcome: Outcome): GameStats => {
     draws: stats.draws + (outcome === 'draw' ? 1 : 0),
     bestStreak: Math.max(stats.bestStreak, currentStreak),
     currentStreak,
+    bestScore: Math.max(stats.bestScore, score ?? 0),
   };
 };
 
@@ -34,6 +44,7 @@ export const statsReducer = (
           [action.gameId]: recordOutcome(
             state.games[action.gameId],
             action.outcome,
+            action.score,
           ),
         },
       };

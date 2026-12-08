@@ -1,13 +1,17 @@
 import { FaUndo } from 'react-icons/fa';
 import { Link } from 'react-router';
 import { MazeBoard, MazeControls } from '@components';
+import { useStats } from '@context';
 import { useMazeGame } from '@hooks/useMazeGame';
 import { useMazeKeyboard } from '@hooks/useMazeKeyboard';
 import { getGameEntry } from '@models/gameCatalog';
 
 export const MazePage = () => {
   const game = getGameEntry('maze');
-  const { state, move, regenerate } = useMazeGame();
+  const { record } = useStats();
+  const { state, move, regenerate } = useMazeGame({
+    onOutcome: (outcome) => record('maze', outcome),
+  });
 
   useMazeKeyboard(move, state.status === 'playing');
 
