@@ -1,8 +1,8 @@
 import type { RouteObject } from 'react-router';
 import { AppLayout } from '@components';
-import { GamePlaceholderPage } from '@/pages/GamePlaceholderPage';
 import { HangmanPage } from '@/pages/HangmanPage';
 import { HomePage } from '@/pages/HomePage';
+import { MazePage } from '@/pages/MazePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RpsPage } from '@/pages/RpsPage';
 
@@ -15,7 +15,7 @@ export const routes: RouteObject[] = [
       { path: 'rps/classic', element: <RpsPage mode="classic" /> },
       { path: 'rps/advanced', element: <RpsPage mode="advanced" /> },
       { path: 'hangman', element: <HangmanPage /> },
-      { path: 'maze', element: <GamePlaceholderPage gameId="maze" /> },
+      { path: 'maze', element: <MazePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
