@@ -37,6 +37,19 @@ export const AppLayout = () => (
             Inicio
           </NavLink>
 
+          <NavLink
+            to="/stats"
+            className={({ isActive }) =>
+              `rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-surface-muted text-primary'
+                  : 'text-text-muted hover:text-text'
+              }`
+            }
+          >
+            Estadísticas
+          </NavLink>
+
           <ThemeToggle />
         </nav>
       </div>

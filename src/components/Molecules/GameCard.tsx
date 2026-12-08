@@ -9,6 +9,7 @@ import {
 import { Link } from 'react-router';
 import type { GameId } from '@models/game';
 import type { GameCatalogEntry } from '@models/gameCatalog';
+import type { GameStats } from '@models/score';
 
 const GAME_ICONS: Record<GameId, IconType> = {
   'rps-classic': FaHandRock,
@@ -17,7 +18,13 @@ const GAME_ICONS: Record<GameId, IconType> = {
   maze: FaDungeon,
 };
 
-export const GameCard = ({ game }: { game: GameCatalogEntry }) => {
+export const GameCard = ({
+  game,
+  stats,
+}: {
+  game: GameCatalogEntry;
+  stats?: GameStats;
+}) => {
   const Icon = GAME_ICONS[game.id];
 
   return (
@@ -30,6 +37,14 @@ export const GameCard = ({ game }: { game: GameCatalogEntry }) => {
         <h2 className="text-lg font-bold text-text">{game.title}</h2>
 
         <p className="flex-1 text-sm text-text-muted">{game.description}</p>
+
+        {stats && (
+          <p className="text-xs text-text-muted">
+            {stats.played === 0
+              ? 'Sin partidas todavía'
+              : `Jugadas: ${stats.played} · Victorias: ${stats.wins}`}
+          </p>
+        )}
 
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           Jugar
