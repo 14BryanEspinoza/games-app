@@ -1,13 +1,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StatsProvider } from '@context';
 import type { RpsMode } from '@models/rps';
+import { loadStats } from '@utils/storage';
 import { RpsPage } from '@/pages/RpsPage';
 
 const renderPage = (mode: RpsMode) =>
   render(
     <MemoryRouter>
-      <RpsPage mode={mode} />
+      <StatsProvider>
+        <RpsPage mode={mode} />
+      </StatsProvider>
     </MemoryRouter>,
   );
 
@@ -50,6 +54,22 @@ describe('RpsPage', () => {
 
     expect(screen.getByLabelText('Puntaje tú')).toHaveTextContent('1');
     expect(screen.getByText('Ganaste la ronda')).toBeInTheDocument();
+
+    const persisted = loadStats();
+
+    if (persisted.status !== 'ok') {
+      throw new Error('Expected persisted stats');
+    }
+
+    expect(persisted.stats.games['rps-classic']).toEqual({
+      played: 1,
+      wins: 1,
+      losses: 0,
+      draws: 0,
+      bestStreak: 1,
+      currentStreak: 1,
+      bestScore: 0,
+    });
   });
 
   it('resets the scoreboard with the reset button', () => {

@@ -1,11 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { Outcome } from '@models/game';
 import { useHangmanGame } from '@hooks/useHangmanGame';
 
 type GameResult = ReturnType<typeof useHangmanGame>;
 
-const renderGame = (rng: () => number = () => 0) =>
-  renderHook(() => useHangmanGame({ rng }));
+const renderGame = (
+  rng: () => number = () => 0,
+  onOutcome?: (outcome: Outcome, score: number) => void,
+) => renderHook(() => useHangmanGame({ rng, onOutcome }));
 
 const guessLetter = (result: { current: GameResult }, letter: string) => {
   act(() => {
@@ -82,6 +85,57 @@ describe('useHangmanGame', () => {
     expect(result.current.state.mistakes).toBe(6);
     expect(result.current.remainingMistakes).toBe(0);
     expect(result.current.state.status).toBe('lost');
+  });
+
+  it('reports a win once with the final score', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame(() => 0, onOutcome);
+
+    guessLetter(result, 'J');
+
+    expect(onOutcome).not.toHaveBeenCalled();
+
+    guessLetters(result, JAVASCRIPT_LETTERS);
+
+    expect(onOutcome).toHaveBeenCalledTimes(1);
+    expect(onOutcome).toHaveBeenCalledWith('win', 100);
+  });
+
+  it('reports a loss once when the last attempt is spent', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame(() => 0, onOutcome);
+
+    guessLetters(result, ['B', 'D', 'E', 'F', 'G']);
+
+    expect(onOutcome).not.toHaveBeenCalled();
+
+    guessLetter(result, 'H');
+
+    expect(onOutcome).toHaveBeenCalledTimes(1);
+    expect(onOutcome).toHaveBeenCalledWith('loss', 0);
+  });
+
+  it('does not report again when the callback identity changes after a win', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { result, rerender } = renderHook(
+      ({
+        onOutcome,
+      }: {
+        onOutcome: (outcome: Outcome, score: number) => void;
+      }) => useHangmanGame({ rng: () => 0, onOutcome }),
+      { initialProps: { onOutcome: first } },
+    );
+
+    guessLetters(result, JAVASCRIPT_LETTERS);
+
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(first).toHaveBeenCalledWith('win', 100);
+
+    rerender({ onOutcome: second });
+
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).not.toHaveBeenCalled();
   });
 
   it('starts a new word while keeping the score and clearing the round', () => {

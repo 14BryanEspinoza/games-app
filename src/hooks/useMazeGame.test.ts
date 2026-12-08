@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { Outcome } from '@models/game';
 import type { Direction, Maze, Position } from '@models/maze';
 import { useMazeGame } from '@hooks/useMazeGame';
 import { generateMaze } from '@utils/mazeGenerator';
@@ -16,8 +17,14 @@ type GameResult = ReturnType<typeof useMazeGame>;
 
 const buildMaze = (): Maze => generateMaze(SIZE, createSeededRandom(SEED));
 
-const renderGame = () =>
-  renderHook(() => useMazeGame({ size: SIZE, rng: createSeededRandom(SEED) }));
+const renderGame = (onOutcome?: (outcome: Outcome) => void) =>
+  renderHook(() =>
+    useMazeGame({
+      size: SIZE,
+      rng: createSeededRandom(SEED),
+      onOutcome,
+    }),
+  );
 
 const move = (result: { current: GameResult }, direction: Direction) => {
   act(() => {
@@ -154,5 +161,54 @@ describe('useMazeGame', () => {
     expect(result.current.state.moves).toBe(0);
     expect(result.current.state.status).toBe('playing');
     expect(result.current.state.maze).toEqual(initialMaze);
+  });
+
+  it('reports a win once when reaching the goal', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame(onOutcome);
+    const path = findPath(buildMaze(), START, GOAL);
+
+    for (const direction of path) {
+      move(result, direction);
+    }
+
+    expect(result.current.state.status).toBe('won');
+    expect(onOutcome).toHaveBeenCalledTimes(1);
+    expect(onOutcome).toHaveBeenCalledWith('win');
+
+    move(result, 'up');
+
+    expect(onOutcome).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a loss when regenerating after a move', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame(onOutcome);
+    const direction = findOpenDirection(buildMaze(), START);
+
+    move(result, direction);
+
+    expect(onOutcome).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.regenerate();
+    });
+
+    expect(onOutcome).toHaveBeenCalledTimes(1);
+    expect(onOutcome).toHaveBeenCalledWith('loss');
+  });
+
+  it('reports nothing for a wall bump or an immediate regenerate', () => {
+    const onOutcome = vi.fn();
+    const { result } = renderGame(onOutcome);
+
+    move(result, 'up');
+    move(result, 'left');
+
+    act(() => {
+      result.current.regenerate();
+    });
+
+    expect(onOutcome).not.toHaveBeenCalled();
   });
 });

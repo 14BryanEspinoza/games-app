@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
-import { ThemeProvider } from '@context';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StatsProvider, ThemeProvider } from '@context';
 import { GAME_CATALOG } from '@models';
 import { routes } from '@/routes';
 
@@ -10,13 +10,16 @@ const renderAt = (path: string) => {
 
   render(
     <ThemeProvider>
-      <RouterProvider router={router} />
+      <StatsProvider>
+        <RouterProvider router={router} />
+      </StatsProvider>
     </ThemeProvider>,
   );
 };
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
 });
@@ -94,6 +97,17 @@ describe('routes', () => {
     for (const label of ['Piedra', 'Papel', 'Tijera', 'Lagarto', 'Spock']) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
+  });
+
+  it('renders the stats page for /stats', () => {
+    renderAt('/stats');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Estadísticas' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Todavía no jugaste ninguna partida.'),
+    ).toBeInTheDocument();
   });
 
   it('renders the not-found page for an unknown path', () => {

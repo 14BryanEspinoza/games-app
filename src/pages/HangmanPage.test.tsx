@@ -7,12 +7,16 @@ import {
 } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StatsProvider } from '@context';
+import { loadStats } from '@utils/storage';
 import { HangmanPage } from '@/pages/HangmanPage';
 
 const renderPage = () =>
   render(
     <MemoryRouter>
-      <HangmanPage />
+      <StatsProvider>
+        <HangmanPage />
+      </StatsProvider>
     </MemoryRouter>,
   );
 
@@ -57,6 +61,7 @@ describe('HangmanPage', () => {
     expect(
       screen.getByRole('img', { name: /palabra secreta/i }),
     ).toHaveAccessibleName('Palabra secreta: _ _ _ _ _ _ _ _ _ _');
+    expect(screen.getByText('Mejor: 0')).toBeInTheDocument();
   });
 
   it('reveals a hit and disables its key', () => {
@@ -92,6 +97,23 @@ describe('HangmanPage', () => {
       'La palabra era JAVASCRIPT.',
     );
     expect(screen.getByLabelText('Puntaje')).toHaveTextContent('100');
+    expect(screen.getByText('Mejor: 100')).toBeInTheDocument();
+
+    const persisted = loadStats();
+
+    if (persisted.status !== 'ok') {
+      throw new Error('Expected persisted stats');
+    }
+
+    expect(persisted.stats.games.hangman).toEqual({
+      played: 1,
+      wins: 1,
+      losses: 0,
+      draws: 0,
+      bestStreak: 1,
+      currentStreak: 1,
+      bestScore: 100,
+    });
 
     for (const button of within(getKeyboard()).getAllByRole('button')) {
       expect(button).toBeDisabled();

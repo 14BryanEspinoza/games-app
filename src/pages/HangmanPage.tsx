@@ -6,14 +6,18 @@ import {
   HangmanStatus,
   HangmanWord,
 } from '@components';
+import { useStats } from '@context';
 import { useHangmanGame } from '@hooks/useHangmanGame';
 import { HANGMAN_ALPHABET } from '@models/hangman';
 import { getGameEntry } from '@models/gameCatalog';
 
 export const HangmanPage = () => {
   const game = getGameEntry('hangman');
+  const { stats, record } = useStats();
   const { state, masked, lastGuess, remainingMistakes, guess, newRound } =
-    useHangmanGame();
+    useHangmanGame({
+      onOutcome: (outcome, score) => record('hangman', outcome, score),
+    });
 
   return (
     <section className="mx-auto max-w-3xl space-y-6">
@@ -38,6 +42,9 @@ export const HangmanPage = () => {
           >
             {state.score}
           </output>
+          <span className="text-xs text-text-muted">
+            Mejor: {stats.games.hangman.bestScore}
+          </span>
         </div>
       </header>
 

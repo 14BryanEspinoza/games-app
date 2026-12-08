@@ -10,3 +10,4 @@ export * from './Molecules/RpsChoiceGrid';
 export * from './Molecules/RpsRoundResult';
 export * from './Molecules/RpsScoreboard';
 export * from './Organisms/AppLayout';
+export * from './Organisms/StatsTable';

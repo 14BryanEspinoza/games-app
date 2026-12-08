@@ -7,6 +7,7 @@ export interface GameStats {
   draws: number;
   bestStreak: number;
   currentStreak: number;
+  bestScore: number;
 }
 
 export interface ArcadeStats {
@@ -25,6 +26,7 @@ export const emptyGameStats = (): GameStats => ({
   draws: 0,
   bestStreak: 0,
   currentStreak: 0,
+  bestScore: 0,
 });
 
 export const emptyArcadeStats = (): ArcadeStats => ({

@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/HomePage';
 import { MazePage } from '@/pages/MazePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { RpsPage } from '@/pages/RpsPage';
+import { StatsPage } from '@/pages/StatsPage';
 
 export const routes: RouteObject[] = [
   {
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
       { path: 'rps/advanced', element: <RpsPage mode="advanced" /> },
       { path: 'hangman', element: <HangmanPage /> },
       { path: 'maze', element: <MazePage /> },
+      { path: 'stats', element: <StatsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
