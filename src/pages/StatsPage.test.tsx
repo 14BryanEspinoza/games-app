@@ -67,6 +67,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  document.title = '';
   document.documentElement.removeAttribute('data-theme');
 });
 
@@ -91,6 +92,9 @@ describe('StatsPage', () => {
     expect(
       screen.getByRole('table', { name: 'Estadísticas por juego' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Estadísticas por juego' }),
+    ).toHaveAttribute('tabindex', '0');
     expect(
       within(
         screen.getByRole('row', { name: /Piedra, Papel o Tijera/ }),
