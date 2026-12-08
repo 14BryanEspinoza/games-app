@@ -36,9 +36,7 @@ describe('routes', () => {
     }
   });
 
-  for (const game of GAME_CATALOG.filter(
-    (entry) => entry.id === 'hangman' || entry.id === 'maze',
-  )) {
+  for (const game of GAME_CATALOG.filter((entry) => entry.id === 'maze')) {
     it(`renders the placeholder for ${game.path}`, () => {
       renderAt(game.path);
 
@@ -51,6 +49,18 @@ describe('routes', () => {
       ).toBeInTheDocument();
     });
   }
+
+  it('renders the real Hangman screen for /hangman', () => {
+    renderAt('/hangman');
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Ahorcado' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Nueva palabra' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('En construcción')).not.toBeInTheDocument();
+  });
 
   for (const game of GAME_CATALOG.filter(
     (entry) => entry.id === 'rps-classic' || entry.id === 'rps-advanced',
