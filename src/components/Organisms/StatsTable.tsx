@@ -20,7 +20,12 @@ const formatBestScore = (bestScore: number): string =>
   bestScore === 0 ? '—' : String(bestScore);
 
 export const StatsTable = ({ stats }: { stats: ArcadeStats }) => (
-  <div className="overflow-x-auto">
+  <div
+    role="region"
+    aria-label="Estadísticas por juego"
+    tabIndex={0}
+    className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  >
     <table className="w-full min-w-md border-collapse text-left text-sm">
       <caption className="sr-only">Estadísticas por juego</caption>
 

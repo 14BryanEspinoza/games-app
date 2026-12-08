@@ -80,19 +80,71 @@ Las capas `models/`, `utils/` y `reducers/` no importan React.
 
 ---
 
+## 🧭 Mapa de capas
+
+La dependencia va en una sola dirección:
+
+```
+models -> utils/reducers -> hooks -> context -> components -> pages
+```
+
+Las capas `models/`, `utils/` y `reducers/` nunca importan React: son código puro y se pueden probar sin DOM.
+
+---
+
+## ♿ Accesibilidad
+
+- Enlace **Saltar al contenido** en cada pantalla.
+- Al navegar entre rutas el foco se mueve al landmark `main`; la carga inicial no roba el foco.
+- Anillo de foco visible en todos los controles interactivos.
+- Los cambios de estado se anuncian con `role="status"`.
+- Todo control que solo muestra un ícono tiene una etiqueta accesible.
+- Se respeta `prefers-reduced-motion` en las animaciones.
+- Todos los juegos se pueden jugar con teclado.
+
+---
+
+## 🔍 SEO
+
+`src/models/site.ts` es la única fuente de títulos y descripciones por ruta: las entradas de los juegos se derivan de `GAME_CATALOG`, así el título del hub y el `<title>` no se desincronizan. `SITE_URL` es la fuente de verdad del dominio de producción.
+
+El hook `useDocumentMeta` aplica ese metadata en cada navegación y mantiene sincronizados `<title>`, el `meta[name="description"]`, `link[rel="canonical"]`, `og:url`, `og:title` y `og:description`, actualizando las etiquetas existentes en lugar de duplicarlas.
+
+`public/sitemap.xml` y `public/robots.txt` referencian el mismo dominio. `og:image` sigue pendiente porque todavía no hay una tarjeta social real.
+
+---
+
 ## 🗺️ Roadmap
 
 | Fase | Alcance                                         | Estado |
 | ---- | ----------------------------------------------- | ------ |
 | 0    | Repo, toolchain, tokens, CI, deploy config      | ✅     |
-| 1    | Capa de dominio y motores de juego (sin React)  | ⏳     |
-| 2    | Shell, router, hub y tema                       | ⏳     |
-| 3    | Piedra Papel o Tijera (clásico y Lagarto/Spock) | ⏳     |
-| 4    | Ahorcado                                        | ⏳     |
-| 5    | Laberinto (con controles táctiles)              | ⏳     |
-| 6    | Puntajes y estadísticas globales                | ⏳     |
-| 7    | Accesibilidad, responsive, SEO y docs           | ⏳     |
+| 1    | Capa de dominio y motores de juego (sin React)  | ✅     |
+| 2    | Shell, router, hub y tema                       | ✅     |
+| 3    | Piedra Papel o Tijera (clásico y Lagarto/Spock) | ✅     |
+| 4    | Ahorcado                                        | ✅     |
+| 5    | Laberinto (con controles táctiles)              | ✅     |
+| 6    | Puntajes y estadísticas globales                | ✅     |
+| 7    | Accesibilidad, responsive, SEO y docs           | ✅     |
 | 8    | Deploy y cierre                                 | ⏳     |
+
+---
+
+## 🕹️ Agregar un juego
+
+Checklist en orden:
+
+1. Sumar el id a la unión `GameId` en `src/models/game.ts`.
+2. Agregar el registro de estadísticas en `src/models/score.ts` y validarlo en `src/models/schema.ts`.
+3. Registrar la entrada en `src/models/gameCatalog.ts` con título, descripción y ruta.
+4. Definir los modelos del juego en `src/models/`.
+5. Implementar el reducer puro en `src/reducers/`.
+6. Exponer el estado con un hook en `src/hooks/`.
+7. Crear los componentes en `src/components/`.
+8. Armar la página en `src/pages/`.
+9. Registrar la ruta en `src/routes.tsx`.
+10. Confirmar que `ROUTE_META` en `src/models/site.ts` lo toma solo: se deriva del catálogo.
+11. Agregar los tests del modelo, el reducer, el hook, la ruta y la página.
 
 ---
 
