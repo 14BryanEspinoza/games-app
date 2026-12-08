@@ -21,6 +21,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  document.title = '';
   document.documentElement.removeAttribute('data-theme');
 });
 
@@ -105,6 +106,7 @@ describe('routes', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Estadísticas' }),
     ).toBeInTheDocument();
+    expect(document.title).toBe('Estadísticas — Games App');
     expect(
       screen.getByText('Todavía no jugaste ninguna partida.'),
     ).toBeInTheDocument();
@@ -135,5 +137,6 @@ describe('routes', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Laberinto' }),
     ).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 });
