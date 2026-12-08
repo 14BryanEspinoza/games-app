@@ -26,6 +26,11 @@ export const gameStatsSchema = z.object({
     .number({ error: 'La racha actual debe ser un número' })
     .int({ error: 'La racha actual debe ser un número entero' })
     .min(0, { error: 'La racha actual no puede ser negativa' }),
+  bestScore: z
+    .number({ error: 'El mejor puntaje debe ser un número' })
+    .int({ error: 'El mejor puntaje debe ser un número entero' })
+    .min(0, { error: 'El mejor puntaje no puede ser negativo' })
+    .default(0),
 }) satisfies z.ZodType<GameStats>;
 
 export const arcadeStatsSchema = z.object({

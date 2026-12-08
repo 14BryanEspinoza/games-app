@@ -13,6 +13,7 @@ const makeStats = (overrides: Partial<GameStats> = {}): GameStats => ({
   draws: 0,
   bestStreak: 0,
   currentStreak: 0,
+  bestScore: 0,
   ...overrides,
 });
 
@@ -49,6 +50,9 @@ describe('gameStatsSchema', () => {
     ]);
     expectIssues(gameStatsSchema.safeParse(makeStats({ bestStreak: -3 })), [
       'La mejor racha no puede ser negativa',
+    ]);
+    expectIssues(gameStatsSchema.safeParse(makeStats({ bestScore: -2 })), [
+      'El mejor puntaje no puede ser negativo',
     ]);
   });
 
