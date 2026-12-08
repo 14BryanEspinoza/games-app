@@ -1,4 +1,6 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
+import type { HangmanState } from '@models/hangman';
+import type { Outcome } from '@models/game';
 import { HANGMAN_WORDS } from '@models/words';
 import {
   createHangmanState,
@@ -6,10 +8,10 @@ import {
   maskedWord,
 } from '@reducers/hangmanReducer';
 import { pickRandom } from '@utils/randomChoice';
-import type { HangmanState } from '@models/hangman';
 
 export interface UseHangmanGameOptions {
   rng?: () => number;
+  onOutcome?: (outcome: Outcome, score: number) => void;
 }
 
 export interface HangmanLastGuess {
@@ -28,10 +30,23 @@ export interface UseHangmanGameResult {
 
 export const useHangmanGame = ({
   rng = Math.random,
+  onOutcome,
 }: UseHangmanGameOptions = {}): UseHangmanGameResult => {
   const [state, dispatch] = useReducer(hangmanReducer, rng, (initialRng) =>
     createHangmanState(pickRandom(HANGMAN_WORDS, initialRng)),
   );
+  const previousStatus = useRef(state.status);
+
+  useEffect(() => {
+    const previous = previousStatus.current;
+
+    previousStatus.current = state.status;
+
+    if (previous !== 'playing') return;
+    if (state.status !== 'won' && state.status !== 'lost') return;
+
+    onOutcome?.(state.status === 'won' ? 'win' : 'loss', state.score);
+  }, [state.status, state.score, onOutcome]);
 
   const guess = (letter: string) => {
     dispatch({ type: 'hangman/guess', letter });
