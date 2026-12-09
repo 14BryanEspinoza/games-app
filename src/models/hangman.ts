@@ -2,6 +2,8 @@ export type HangmanStatus = 'playing' | 'won' | 'lost';
 
 export interface HangmanState {
   word: string;
+  category: string;
+  hint: string;
   guessed: readonly string[];
   mistakes: number;
   maxMistakes: number;

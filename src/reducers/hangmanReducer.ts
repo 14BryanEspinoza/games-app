@@ -1,8 +1,12 @@
 import { HANGMAN_ALPHABET, HANGMAN_MAX_MISTAKES } from '@models/hangman';
 import type { HangmanState, HangmanStatus } from '@models/hangman';
+import type { HangmanWord } from '@models/words';
 
-export const createHangmanState = (word: string, score = 0): HangmanState => {
-  const normalized = word.trim().toUpperCase();
+export const createHangmanState = (
+  entry: HangmanWord,
+  score = 0,
+): HangmanState => {
+  const normalized = entry.word.trim().toUpperCase();
 
   if (normalized === '') {
     throw new RangeError('Hangman word must not be empty');
@@ -10,6 +14,8 @@ export const createHangmanState = (word: string, score = 0): HangmanState => {
 
   return {
     word: normalized,
+    category: entry.category,
+    hint: entry.hint,
     guessed: [],
     mistakes: 0,
     maxMistakes: HANGMAN_MAX_MISTAKES,
@@ -25,7 +31,7 @@ export const maskedWord = (state: HangmanState): readonly (string | null)[] =>
 
 export type HangmanAction =
   | { type: 'hangman/guess'; letter: string }
-  | { type: 'hangman/start'; word: string };
+  | { type: 'hangman/start'; entry: HangmanWord };
 
 export const hangmanReducer = (
   state: HangmanState,
@@ -60,7 +66,7 @@ export const hangmanReducer = (
     }
 
     case 'hangman/start':
-      return createHangmanState(action.word, state.score);
+      return createHangmanState(action.entry, state.score);
 
     default: {
       const exhaustive: never = action;

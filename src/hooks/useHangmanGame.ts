@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import type { HangmanState } from '@models/hangman';
 import type { Outcome } from '@models/game';
 import { HANGMAN_WORDS } from '@models/words';
+import type { HangmanWord } from '@models/words';
 import {
   createHangmanState,
   hangmanReducer,
@@ -11,6 +12,7 @@ import { pickRandom } from '@utils/randomChoice';
 
 export interface UseHangmanGameOptions {
   rng?: () => number;
+  nextWord?: () => HangmanWord;
   onOutcome?: (outcome: Outcome, score: number) => void;
 }
 
@@ -30,10 +32,14 @@ export interface UseHangmanGameResult {
 
 export const useHangmanGame = ({
   rng = Math.random,
+  nextWord,
   onOutcome,
 }: UseHangmanGameOptions = {}): UseHangmanGameResult => {
-  const [state, dispatch] = useReducer(hangmanReducer, rng, (initialRng) =>
-    createHangmanState(pickRandom(HANGMAN_WORDS, initialRng)),
+  const pickWord = nextWord ?? (() => pickRandom(HANGMAN_WORDS, rng));
+  const [state, dispatch] = useReducer(
+    hangmanReducer,
+    pickWord,
+    (pick: () => HangmanWord) => createHangmanState(pick()),
   );
   const previousStatus = useRef(state.status);
 
@@ -53,7 +59,7 @@ export const useHangmanGame = ({
   };
 
   const newRound = () => {
-    dispatch({ type: 'hangman/start', word: pickRandom(HANGMAN_WORDS, rng) });
+    dispatch({ type: 'hangman/start', entry: pickWord() });
   };
 
   const lastLetter = state.guessed.at(-1);
