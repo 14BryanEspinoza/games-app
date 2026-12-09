@@ -31,8 +31,8 @@ export interface SocialImage {
 export const OG_IMAGE: SocialImage = {
   url: `${SITE_URL}${OG_IMAGE_PATH}`,
   type: 'image/png',
-  width: 1440,
-  height: 813,
+  width: 1414,
+  height: 787,
   alt: OG_IMAGE_ALT,
 };
 
