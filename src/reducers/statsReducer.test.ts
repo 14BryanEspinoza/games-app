@@ -241,6 +241,41 @@ describe('statsReducer', () => {
     });
   });
 
+  describe('stats/reset-game', () => {
+    it('clears only the requested game', () => {
+      let state = statsReducer(createStatsState(), {
+        type: 'stats/record',
+        gameId: 'hangman',
+        outcome: 'win',
+        score: 100,
+      });
+
+      state = statsReducer(state, {
+        type: 'stats/record',
+        gameId: 'maze',
+        outcome: 'win',
+      });
+
+      const next = statsReducer(state, {
+        type: 'stats/reset-game',
+        gameId: 'hangman',
+      });
+
+      expect(next.games.hangman).toEqual({
+        played: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        bestStreak: 0,
+        currentStreak: 0,
+        bestScore: 0,
+      });
+      expect(next.games.maze).toBe(state.games.maze);
+      expect(next.games['rps-classic']).toBe(state.games['rps-classic']);
+      expect(next.games['rps-advanced']).toBe(state.games['rps-advanced']);
+    });
+  });
+
   it('falls through to the exhaustiveness guard for unknown actions', () => {
     const state = createStatsState();
     const unknown = { type: 'stats/unknown' } as unknown as StatsAction;

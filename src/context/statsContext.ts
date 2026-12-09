@@ -10,6 +10,7 @@ export interface StatsContextValue {
   status: StatsLoadStatus;
   record: (gameId: GameId, outcome: Outcome, score?: number) => void;
   reset: () => void;
+  resetGame: (gameId: GameId) => void;
 }
 
 export const StatsContext = createContext<StatsContextValue | null>(null);

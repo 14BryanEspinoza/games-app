@@ -141,7 +141,6 @@ describe('StatsPage', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Borrar estadísticas' }),
     );
-
     expect(
       screen.getByRole('group', { name: 'Confirmar borrado' }),
     ).toBeInTheDocument();
@@ -179,5 +178,49 @@ describe('StatsPage', () => {
     expect(
       screen.getByText('Todavía no jugaste ninguna partida.'),
     ).toBeInTheDocument();
+  });
+
+  it('resets a single game without touching the others', () => {
+    seedSample();
+
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar Ahorcado' }));
+
+    expect(
+      screen.getByRole('group', { name: 'Confirmar reinicio de Ahorcado' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+
+    expect(cellsOf(/Ahorcado/)).toEqual([
+      '0',
+      '0',
+      '0',
+      '0',
+      '—',
+      '0',
+      '0',
+      '—',
+    ]);
+    expect(cellsOf(/Piedra, Papel o Tijera/)).toEqual([
+      '4',
+      '3',
+      '1',
+      '0',
+      '75%',
+      '2',
+      '1',
+      '—',
+    ]);
+
+    const persisted = loadStats();
+
+    if (persisted.status !== 'ok') {
+      throw new Error('Expected persisted stats');
+    }
+
+    expect(persisted.stats.games.hangman.played).toBe(0);
+    expect(persisted.stats.games['rps-classic'].played).toBe(4);
   });
 });
