@@ -1,13 +1,14 @@
 import { useEffect, useReducer, useRef } from 'react';
 import type { Outcome } from '@models/game';
 import { MAZE_SIZE } from '@models/maze';
-import type { Direction, MazeState } from '@models/maze';
+import type { Direction, Maze, MazeState } from '@models/maze';
 import { createMazeState, mazeReducer } from '@reducers/mazeReducer';
 import { generateMaze } from '@utils/mazeGenerator';
 
 export interface UseMazeGameOptions {
   size?: number;
   rng?: () => number;
+  createMaze?: () => Maze;
   onOutcome?: (outcome: Outcome) => void;
 }
 
@@ -17,21 +18,17 @@ export interface UseMazeGameResult {
   regenerate: () => void;
 }
 
-interface MazeInitializer {
-  size: number;
-  rng: () => number;
-}
-
 export const useMazeGame = ({
   size = MAZE_SIZE,
   rng = Math.random,
+  createMaze,
   onOutcome,
 }: UseMazeGameOptions = {}): UseMazeGameResult => {
+  const buildMaze = createMaze ?? (() => generateMaze(size, rng));
   const [state, dispatch] = useReducer(
     mazeReducer,
-    { size, rng },
-    ({ size: initialSize, rng: initialRng }: MazeInitializer) =>
-      createMazeState(generateMaze(initialSize, initialRng)),
+    buildMaze,
+    (factory: () => Maze) => createMazeState(factory()),
   );
   const previousStatus = useRef(state.status);
 
@@ -54,7 +51,7 @@ export const useMazeGame = ({
       onOutcome?.('loss');
     }
 
-    dispatch({ type: 'maze/regenerate', maze: generateMaze(size, rng) });
+    dispatch({ type: 'maze/regenerate', maze: buildMaze() });
   };
 
   return { state, move, regenerate };

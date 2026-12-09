@@ -3,6 +3,7 @@ import type { Outcome } from '@models/game';
 import type { RpsChoice, RpsState } from '@models/rps';
 import {
   createRpsState,
+  isRpsOver,
   resolveRps,
   rpsReducer,
   type RpsAction,
@@ -56,12 +57,17 @@ describe('createRpsState', () => {
   it('starts with zeroed counters and no rounds', () => {
     expect(createRpsState('advanced')).toEqual({
       mode: 'advanced',
+      format: 'endless',
       playerScore: 0,
       computerScore: 0,
       currentStreak: 0,
       bestStreak: 0,
       rounds: [],
     });
+  });
+
+  it('keeps the requested format', () => {
+    expect(createRpsState('classic', 'best-of-5').format).toBe('best-of-5');
   });
 });
 
@@ -219,12 +225,26 @@ describe('rpsReducer', () => {
 
       expect(next).toEqual({
         mode: 'advanced',
+        format: 'endless',
         playerScore: 0,
         computerScore: 0,
         currentStreak: 0,
         bestStreak: 0,
         rounds: [],
       });
+    });
+
+    it('keeps the current format when resetting', () => {
+      const state = rpsReducer(createRpsState('classic', 'best-of-5'), {
+        type: 'round/play',
+        player: 'paper',
+        computer: 'rock',
+      });
+
+      const next = rpsReducer(state, { type: 'rps/reset' });
+
+      expect(next.format).toBe('best-of-5');
+      expect(next.playerScore).toBe(0);
     });
 
     it('returns the same object when the state is already empty', () => {
@@ -239,5 +259,66 @@ describe('rpsReducer', () => {
     const unknown = { type: 'rps/unknown' } as unknown as RpsAction;
 
     expect(rpsReducer(state, unknown)).toBe(unknown);
+  });
+});
+
+describe('best of 5', () => {
+  const winRound = (state: RpsState): RpsState =>
+    rpsReducer(state, {
+      type: 'round/play',
+      player: 'paper',
+      computer: 'rock',
+    });
+
+  it('ends once a player reaches three wins', () => {
+    let state = createRpsState('classic', 'best-of-5');
+
+    for (let index = 0; index < 3; index += 1) {
+      expect(isRpsOver(state)).toBe(false);
+      state = winRound(state);
+    }
+
+    expect(state.playerScore).toBe(3);
+    expect(isRpsOver(state)).toBe(true);
+  });
+
+  it('ignores rounds after the match is over', () => {
+    let state = createRpsState('classic', 'best-of-5');
+
+    for (let index = 0; index < 3; index += 1) {
+      state = winRound(state);
+    }
+
+    expect(
+      rpsReducer(state, {
+        type: 'round/play',
+        player: 'paper',
+        computer: 'rock',
+      }),
+    ).toBe(state);
+  });
+
+  it('never ends the endless format', () => {
+    let state = createRpsState('classic');
+
+    for (let index = 0; index < 5; index += 1) {
+      state = winRound(state);
+    }
+
+    expect(state.playerScore).toBe(5);
+    expect(isRpsOver(state)).toBe(false);
+  });
+
+  it('switches format and clears the counters', () => {
+    const played = winRound(createRpsState('classic'));
+
+    const next = rpsReducer(played, {
+      type: 'rps/format',
+      format: 'best-of-5',
+    });
+
+    expect(next.format).toBe('best-of-5');
+    expect(next.playerScore).toBe(0);
+    expect(next.rounds).toEqual([]);
   });
 });

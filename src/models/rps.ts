@@ -2,6 +2,10 @@ import type { Outcome } from '@models/game';
 
 export type RpsChoice = 'rock' | 'paper' | 'scissors' | 'lizard' | 'spock';
 export type RpsMode = 'classic' | 'advanced';
+export type RpsFormat = 'endless' | 'best-of-5';
+
+export const RPS_BEST_OF = 5;
+export const RPS_BEST_OF_WINS = Math.ceil(RPS_BEST_OF / 2);
 
 export interface RpsRound {
   player: RpsChoice;
@@ -11,6 +15,7 @@ export interface RpsRound {
 
 export interface RpsState {
   mode: RpsMode;
+  format: RpsFormat;
   playerScore: number;
   computerScore: number;
   currentStreak: number;

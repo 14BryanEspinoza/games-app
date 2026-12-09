@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DailyRecord, DailyResult } from '@models/daily';
 import type { ArcadeStats, GameStats, StoredStats } from '@models/score';
 
 export const gameStatsSchema = z.object({
@@ -46,3 +47,23 @@ export const storedStatsSchema = z.object({
   version: z.literal(1),
   stats: arcadeStatsSchema,
 }) satisfies z.ZodType<StoredStats>;
+
+export const dailyResultSchema = z.object({
+  outcome: z.enum(['win', 'loss', 'draw']),
+  score: z.number().int().min(0).default(0),
+}) satisfies z.ZodType<DailyResult>;
+
+export const dailyRecordSchema = z.object({
+  date: z.string(),
+  results: z.object({
+    'rps-classic': dailyResultSchema.optional(),
+    'rps-advanced': dailyResultSchema.optional(),
+    hangman: dailyResultSchema.optional(),
+    maze: dailyResultSchema.optional(),
+  }),
+}) satisfies z.ZodType<DailyRecord>;
+
+export const storedDailySchema = z.object({
+  version: z.literal(1),
+  record: dailyRecordSchema,
+});

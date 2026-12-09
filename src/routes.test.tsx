@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StatsProvider, ThemeProvider } from '@context';
@@ -15,6 +21,8 @@ const renderAt = (path: string) => {
       </StatsProvider>
     </ThemeProvider>,
   );
+
+  return router;
 };
 
 afterEach(() => {
@@ -26,11 +34,11 @@ afterEach(() => {
 });
 
 describe('routes', () => {
-  it('renders the hub with a link per game', () => {
+  it('renders the hub with a link per game', async () => {
     renderAt('/');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Elige tu juego' }),
+      await screen.findByRole('heading', { level: 1, name: 'Elige tu juego' }),
     ).toBeInTheDocument();
 
     for (const game of GAME_CATALOG) {
@@ -40,11 +48,23 @@ describe('routes', () => {
     }
   });
 
-  it('renders the real Hangman screen for /hangman', () => {
+  it('renders the daily challenge screen for /daily', async () => {
+    renderAt('/daily');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Reto diario' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /jugar ahorcado/i }),
+    ).toHaveAttribute('href', '/hangman?daily=1');
+    expect(document.title).toBe('Reto diario — Games App');
+  });
+
+  it('renders the real Hangman screen for /hangman', async () => {
     renderAt('/hangman');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Ahorcado' }),
+      await screen.findByRole('heading', { level: 1, name: 'Ahorcado' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Nueva palabra' }),
@@ -52,11 +72,11 @@ describe('routes', () => {
     expect(screen.queryByText('En construcción')).not.toBeInTheDocument();
   });
 
-  it('renders the real Maze screen for /maze', () => {
+  it('renders the real Maze screen for /maze', async () => {
     renderAt('/maze');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Laberinto' }),
+      await screen.findByRole('heading', { level: 1, name: 'Laberinto' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Nuevo laberinto' }),
@@ -67,11 +87,11 @@ describe('routes', () => {
   for (const game of GAME_CATALOG.filter(
     (entry) => entry.id === 'rps-classic' || entry.id === 'rps-advanced',
   )) {
-    it(`renders the real RPS screen for ${game.path}`, () => {
+    it(`renders the real RPS screen for ${game.path}`, async () => {
       renderAt(game.path);
 
       expect(
-        screen.getByRole('heading', { level: 1, name: game.title }),
+        await screen.findByRole('heading', { level: 1, name: game.title }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole('button', { name: 'Piedra' }),
@@ -80,8 +100,13 @@ describe('routes', () => {
     });
   }
 
-  it('limits the classic screen to three choices', () => {
+  it('limits the classic screen to three choices', async () => {
     renderAt('/rps/classic');
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Piedra, Papel o Tijera',
+    });
 
     expect(screen.getByRole('button', { name: 'Tijera' })).toBeInTheDocument();
     expect(
@@ -92,19 +117,21 @@ describe('routes', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders the full choice set on the advanced screen', () => {
+  it('renders the full choice set on the advanced screen', async () => {
     renderAt('/rps/advanced');
+
+    await screen.findByRole('heading', { level: 1, name: 'Lagarto y Spock' });
 
     for (const label of ['Piedra', 'Papel', 'Tijera', 'Lagarto', 'Spock']) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
   });
 
-  it('renders the stats page for /stats', () => {
+  it('renders the stats page for /stats', async () => {
     renderAt('/stats');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Estadísticas' }),
+      await screen.findByRole('heading', { level: 1, name: 'Estadísticas' }),
     ).toBeInTheDocument();
     expect(document.title).toBe('Estadísticas — Games App');
     expect(
@@ -112,11 +139,11 @@ describe('routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the not-found page for an unknown path', () => {
+  it('renders the not-found page for an unknown path', async () => {
     renderAt('/no-existe');
 
     expect(
-      screen.getByRole('heading', {
+      await screen.findByRole('heading', {
         level: 1,
         name: 'Página no encontrada',
       }),
@@ -129,7 +156,7 @@ describe('routes', () => {
     ).toHaveAttribute('href', '/');
   });
 
-  it('navigates to the maze screen when its card is clicked', async () => {
+  it('navigates to a lazy route and focuses the main landmark', async () => {
     renderAt('/');
 
     fireEvent.click(screen.getByRole('link', { name: /laberinto/i }));
@@ -138,5 +165,23 @@ describe('routes', () => {
       await screen.findByRole('heading', { level: 1, name: 'Laberinto' }),
     ).toBeInTheDocument();
     expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+
+  it('leaves daily mode when the same RPS route loses the flag', async () => {
+    const router = renderAt('/rps/classic?daily=1');
+
+    expect(await screen.findByText(/Reto diario ·/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: 'Formato de la partida' }),
+    ).not.toBeInTheDocument();
+
+    await router.navigate('/rps/classic');
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Reto diario ·/)).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Sin límite' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
   });
 });

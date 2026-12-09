@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HANGMAN_MAX_MISTAKES } from '@models/hangman';
 import type { HangmanState } from '@models/hangman';
+import type { HangmanWord } from '@models/words';
 import {
   createHangmanState,
   hangmanReducer,
@@ -8,15 +9,23 @@ import {
   type HangmanAction,
 } from '@reducers/hangmanReducer';
 
+const DEFAULT_WORD: HangmanWord = {
+  word: 'MODULAR',
+  category: 'Programación',
+  hint: 'Pieza reutilizable de una interfaz',
+};
+
 const makeState = (overrides: Partial<HangmanState> = {}): HangmanState => ({
-  ...createHangmanState('MODULAR'),
+  ...createHangmanState(DEFAULT_WORD),
   ...overrides,
 });
 
 describe('createHangmanState', () => {
   it('normalizes the word to uppercase and starts fresh', () => {
-    expect(createHangmanState('modular')).toEqual({
+    expect(createHangmanState({ ...DEFAULT_WORD, word: 'modular' })).toEqual({
       word: 'MODULAR',
+      category: 'Programación',
+      hint: 'Pieza reutilizable de una interfaz',
       guessed: [],
       mistakes: 0,
       maxMistakes: HANGMAN_MAX_MISTAKES,
@@ -26,12 +35,16 @@ describe('createHangmanState', () => {
   });
 
   it('keeps the provided score', () => {
-    expect(createHangmanState('jquery', 300).score).toBe(300);
+    expect(createHangmanState(DEFAULT_WORD, 300).score).toBe(300);
   });
 
   it('throws a RangeError for an empty word', () => {
-    expect(() => createHangmanState('')).toThrow(RangeError);
-    expect(() => createHangmanState('   ')).toThrow(RangeError);
+    expect(() => createHangmanState({ ...DEFAULT_WORD, word: '' })).toThrow(
+      RangeError,
+    );
+    expect(() => createHangmanState({ ...DEFAULT_WORD, word: '   ' })).toThrow(
+      RangeError,
+    );
   });
 });
 
@@ -181,11 +194,17 @@ describe('hangmanReducer', () => {
 
       const next = hangmanReducer(state, {
         type: 'hangman/start',
-        word: 'jquery',
+        entry: {
+          word: 'jquery',
+          category: 'Tecnología',
+          hint: 'Librería clásica del DOM',
+        },
       });
 
       expect(next).toEqual({
         word: 'JQUERY',
+        category: 'Tecnología',
+        hint: 'Librería clásica del DOM',
         guessed: [],
         mistakes: 0,
         maxMistakes: HANGMAN_MAX_MISTAKES,
@@ -199,7 +218,10 @@ describe('hangmanReducer', () => {
       const state = makeState();
 
       expect(() =>
-        hangmanReducer(state, { type: 'hangman/start', word: '' }),
+        hangmanReducer(state, {
+          type: 'hangman/start',
+          entry: { ...DEFAULT_WORD, word: '' },
+        }),
       ).toThrow(RangeError);
     });
   });

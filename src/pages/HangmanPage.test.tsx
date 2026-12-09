@@ -62,6 +62,11 @@ describe('HangmanPage', () => {
       screen.getByRole('img', { name: /palabra secreta/i }),
     ).toHaveAccessibleName('Palabra secreta: _ _ _ _ _ _ _ _ _ _');
     expect(screen.getByText('Mejor: 0')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Categoría: Programación · Pista: Lenguaje que corre en el navegador',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('reveals a hit and disables its key', () => {
