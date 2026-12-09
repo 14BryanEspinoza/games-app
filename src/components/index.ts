@@ -1,4 +1,5 @@
 export * from './Atoms/ThemeToggle';
+export * from './Molecules/DailyBanner';
 export * from './Molecules/GameCard';
 export * from './Molecules/HangmanFigure';
 export * from './Molecules/HangmanKeyboard';

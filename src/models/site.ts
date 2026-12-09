@@ -51,6 +51,11 @@ export const ROUTE_META: Readonly<Record<string, PageMeta>> = {
     title: 'Estadísticas — Games App',
     description: 'Tu historial de partidas guardado en este navegador.',
   },
+  '/daily': {
+    title: 'Reto diario — Games App',
+    description:
+      'Un desafío distinto cada día, el mismo para todos los jugadores.',
+  },
 };
 
 export const getPageMeta = (pathname: string): PageMeta =>

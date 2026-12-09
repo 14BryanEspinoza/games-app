@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
-import { AppLayout } from '@components';
+import { AppLayout } from '@components/Organisms/AppLayout';
+import { DailyPage } from '@/pages/DailyPage';
 import { HangmanPage } from '@/pages/HangmanPage';
 import { HomePage } from '@/pages/HomePage';
 import { MazePage } from '@/pages/MazePage';
@@ -13,6 +14,7 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'daily', element: <DailyPage /> },
       { path: 'rps/classic', element: <RpsPage mode="classic" /> },
       { path: 'rps/advanced', element: <RpsPage mode="advanced" /> },
       { path: 'hangman', element: <HangmanPage /> },
