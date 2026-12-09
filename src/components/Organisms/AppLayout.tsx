@@ -83,7 +83,7 @@ export const AppLayout = () => {
       </main>
 
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-muted">
-        Games App v2 — React 19, TypeScript y Tailwind CSS v4.
+        © 2026 Bryan Espinoza
       </footer>
     </div>
   );

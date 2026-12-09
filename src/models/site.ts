@@ -16,6 +16,26 @@ export const NOT_FOUND_META: PageMeta = {
   description: 'La ruta que buscas no existe en Games App.',
 };
 
+export const OG_IMAGE_PATH = '/og-image.png';
+export const OG_IMAGE_ALT =
+  'Pantalla principal de Games App con las tarjetas de los cuatro minijuegos.';
+
+export interface SocialImage {
+  url: string;
+  type: 'image/png';
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export const OG_IMAGE: SocialImage = {
+  url: `${SITE_URL}${OG_IMAGE_PATH}`,
+  type: 'image/png',
+  width: 1440,
+  height: 813,
+  alt: OG_IMAGE_ALT,
+};
+
 export const ROUTE_META: Readonly<Record<string, PageMeta>> = {
   '/': { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
   ...Object.fromEntries(
