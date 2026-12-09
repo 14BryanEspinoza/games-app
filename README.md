@@ -1,19 +1,18 @@
-# Games App v2
+# Games App
 
 [![CI](https://github.com/14BryanEspinoza/games-app/actions/workflows/ci.yml/badge.svg)](https://github.com/14BryanEspinoza/games-app/actions/workflows/ci.yml)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://games-app-14be.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Arcade de minijuegos construido con **React 19**, **TypeScript**, **Vite 8** y **Tailwind CSS v4**: Piedra Papel o Tijera, la variante Lagarto y Spock, el Ahorcado y el Laberinto, con tema claro/oscuro y puntajes persistidos.
+> Arcade de minijuegos construido con **React 19**, **TypeScript**, **Vite 8** y **Tailwind CSS v4**: Piedra, Papel o Tijera, la variante Lagarto y Spock, el Ahorcado y el Laberinto, con tema claro/oscuro, accesibilidad y puntajes persistidos en `localStorage` validados con **Zod**.
 
-Este proyecto es la **v2** de dos proyectos anteriores:
+![Preview](public/og-image.png)
 
-| Versión | Proyecto                                                        | Stack                                        |
-| ------- | --------------------------------------------------------------- | -------------------------------------------- |
-| v1      | [`HangmanGame`](https://github.com/14BryanEspinoza/HangmanGame) | jQuery + Bootstrap + Sass                    |
-| v1      | `Games`                                                         | JavaScript + Tailwind CLI                    |
-| **v2**  | **este repo**                                                   | React 19 + TypeScript + Vite 8 + Tailwind v4 |
+---
 
-El código original de ambas v1 queda preservado en las ramas `legacy/hangman` y `legacy/games`.
+## 🌐 Demo
+
+**<https://games-app-14be.vercel.app/>**
 
 ---
 
@@ -25,108 +24,155 @@ pnpm dev       # desarrollo local → http://localhost:5173
 pnpm preview   # previsualizar el build
 ```
 
-**Entorno requerido:** Node 26 (el CI lo fija) y pnpm 12.26 (`packageManager` en `package.json`).
-
-### Verificación
-
-Los cinco comandos tienen que pasar en `0` antes de abrir un PR:
+**Verificación** — los checks de CI deben pasar en `0`:
 
 ```bash
-pnpm typecheck     # tsc -b
-pnpm lint          # ESLint
+pnpm typecheck     # Type check (tsc -b)
+pnpm lint          # ESLint (flat config)
 pnpm format:check  # Prettier
-pnpm test          # Vitest
-pnpm build         # build de producción
+pnpm test          # Tests (Vitest + Testing Library)
+pnpm build         # Build de producción (tsc -b + vite build)
 ```
+
+> **Entorno requerido:** Node 26 (el CI lo fija) y pnpm 12.26 (`packageManager` en `package.json`).
 
 ---
 
-## 🧱 Stack
+## ✨ Características
 
-- **React 19** con React Compiler habilitado por Babel
-- **TypeScript 6** con `erasableSyntaxOnly` (sin enums)
-- **Vite 8** con resolución nativa de path aliases (`resolve.tsconfigPaths`)
-- **Tailwind CSS v4** CSS-first: tokens en `@theme static` dentro de `src/style.css`
-- **React Router 8**
-- **Zod 4** para validar formularios y datos persistidos
-- **Vitest 5** + Testing Library + jsdom
-- **ESLint 10** (flat config) + **Prettier** + **Husky** + **lint-staged**
-
-## 🎨 Sistema de diseño
-
-Los tokens viven en `src/style.css` y se consumen como utilidades (`bg-bg`, `text-primary`, `border-border`, `shadow-glow`). El tema se aplica por atributo en `<html>` (`[data-theme='dark' | 'light']`) y se resuelve **antes del primer paint** con un script inline en `index.html`, así no hay flash de tema.
-
-Por defecto arranca en oscuro (identidad neón del arcade v1) y el usuario puede cambiarlo.
+- **Hub de cuatro juegos** — las tarjetas del inicio se generan desde `GAME_CATALOG`, así el hub, las rutas y los títulos no se desincronizan.
+- **Piedra, Papel o Tijera** — duelo clásico de tres opciones y variante **Lagarto/Spock** de cinco, con marcador por ronda y racha actual y mejor racha.
+- **Ahorcado** — palabra aleatoria, revelado letra por letra, teclado en pantalla de la A a la Ñ, seis fallos permitidos y puntaje por partida.
+- **Laberinto** — tablero de 15×15 generado en cada partida, movimiento con flechas o `WASD`, controles táctiles, contador de movimientos y detección de salida.
+- **Estadísticas por juego** — partidas, victorias, derrotas, empates, mejor racha, racha actual y mejor puntaje, con tabla en `/stats`, estado vacío y borrado con confirmación.
+- **Persistencia segura** — almacenamiento versionado en `localStorage` (`games-app/stats:v1`), validación estricta con **Zod** y lectura del formato legacy sin versión; un payload corrupto o un navegador que bloquea el storage avisa sin romper la app.
+- **Tema claro y oscuro** — tokens con `[data-theme='dark' | 'light']` en `<html>`, resuelto **antes del primer paint** con un script inline para evitar el flash, con oscuro por defecto.
+- **SEO por ruta** — títulos, descripciones, canonical, Open Graph y Twitter Card sincronizados en cada navegación, con sitemap, robots y tarjeta social.
+- **UX cuidada** — enlace de salto al contenido, foco gestionado al cambiar de ruta, anuncios con `role="status"` y respeto por `prefers-reduced-motion`.
 
 ---
 
-## 📁 Estructura
+## 📁 Estructura del proyecto
 
-```
+```text
 src/
-  components/
-    Atoms/       # piezas mínimas
-    Molecules/   # composiciones con una responsabilidad
-    Organisms/   # pantallas y layout
-  context/       # providers (tema, stats)
-  hooks/         # lógica de dominio con estado
-  models/        # tipos + schemas Zod
-  reducers/      # reducers puros
-  utils/         # funciones puras y storage
-  test/          # setup de Vitest
+├── components/
+│   ├── Atoms/          # ThemeToggle
+│   ├── Molecules/      # Cards, marcadores, teclado, tablero y controles de juego
+│   └── Organisms/      # AppLayout, StatsTable
+├── context/            # Theme y Stats (provider y hook en archivos separados)
+├── hooks/              # useRpsGame, useHangmanGame, useMazeGame, useMazeKeyboard, useDocumentMeta
+├── models/             # Tipos, schemas Zod, catálogo, metadata del sitio y palabras
+├── pages/              # Home, Rps, Hangman, Maze, Stats y NotFound
+├── reducers/           # rpsReducer, hangmanReducer, mazeReducer, statsReducer
+├── utils/              # Storage, randomChoice, generador y movimiento del laberinto
+├── test/               # Setup de Vitest
+├── router.tsx          # Definición del router
+├── routes.tsx          # Tabla de rutas
+├── App.tsx             # Providers y layout
+└── style.css           # Tokens de Tailwind CSS v4 y micro-animaciones
+public/
+├── favicon.svg
+├── og-image.png        # Imagen Open Graph / Twitter Card
+├── robots.txt
+└── sitemap.xml
 ```
-
-Las capas `models/`, `utils/` y `reducers/` no importan React.
 
 ---
 
-## 🧭 Mapa de capas
+## 🛠️ Comandos
 
-La dependencia va en una sola dirección:
+```bash
+# Instalar dependencias (pnpm)
+pnpm install
 
+# Desarrollo local
+pnpm dev
+
+# Build de producción (tsc -b + vite build)
+pnpm build
+
+# Preview del build local
+pnpm preview
+
+# Type check
+pnpm typecheck
+
+# Linter
+pnpm lint
+
+# Formateo completo
+pnpm format
 ```
-models -> utils/reducers -> hooks -> context -> components -> pages
-```
 
-Las capas `models/`, `utils/` y `reducers/` nunca importan React: son código puro y se pueden probar sin DOM.
+---
+
+## 🌐 Despliegue y CI
+
+- **CI** (`.github/workflows/ci.yml`) — ejecuta `typecheck`, `lint`, `format:check`, `test` y `build` en cada PR y en cada push a `main` o `develop`, con Node 26, pnpm 12.26 y cancelación de runs obsoletos.
+- **Vercel** — despliegue continuo desde `main`. Cada push a `main` va a producción y cada PR desde `develop` genera un preview.
+- **`vercel.json`** — rewrite de SPA (`/(.*) → /index.html`) para que las rutas profundas funcionen al recargar, cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y caché inmutable de un año para los assets con hash en `/assets`.
+- **Archivos estáticos** — `robots.txt`, `sitemap.xml` y `favicon.svg` se copian tal cual a `dist` y se sirven antes del rewrite.
+- **Dominio único** — `SITE_URL` en `src/models/site.ts` es la fuente de verdad del canonical, `og:url`, la tarjeta social y el sitemap.
+- **Netlify retirado** — la publicación anterior devuelve 404 y el repo ya no recibe deploys desde Netlify.
+
+URL final: **<https://games-app-14be.vercel.app/>**
+
+---
+
+## 🧠 Decisiones de diseño
+
+- **Capas unidireccionales**: `models → utils/reducers → hooks → context → components → pages`. `models/`, `utils/` y `reducers/` no importan React y se testean sin DOM.
+- **Estado en reducers puros**: `rpsReducer`, `hangmanReducer`, `mazeReducer` y `statsReducer` reciben acciones tipadas, y TypeScript verifica el manejo exhaustivo.
+- **Metadata derivada del catálogo**: `ROUTE_META` en `src/models/site.ts` se construye desde `GAME_CATALOG`; agregar un juego actualiza el hub y el SEO sin tocar el hook.
+- **Persistencia versionada y migración**: el payload guarda `{ version: 1, stats }`; al leer se acepta también el formato legacy sin versión y todo se valida con Zod.
+- **React Compiler sin memoización manual**: el preset de Babel corre en build y dev; no se usan `useMemo`, `useCallback` ni `memo`.
+- **Tokens CSS-first**: colores, sombras y brillos viven en `@theme static` dentro de `src/style.css` y se consumen como utilidades (`bg-bg`, `text-primary`, `border-border`, `shadow-glow`).
+- **Identidad v1 preservada**: el código original de `HangmanGame` y `Games` queda en las ramas `legacy/hangman` y `legacy/games`.
 
 ---
 
 ## ♿ Accesibilidad
 
-- Enlace **Saltar al contenido** en cada pantalla.
-- Al navegar entre rutas el foco se mueve al landmark `main`; la carga inicial no roba el foco.
-- Anillo de foco visible en todos los controles interactivos.
-- Los cambios de estado se anuncian con `role="status"`.
-- Todo control que solo muestra un ícono tiene una etiqueta accesible.
-- Se respeta `prefers-reduced-motion` en las animaciones.
-- Todos los juegos se pueden jugar con teclado.
+- **Saltar al contenido** en cada pantalla y foco movido al landmark `main` al navegar entre rutas; la carga inicial no roba el foco.
+- **Jugable con teclado**: `Enter`/`Espacio` en los botones, flechas o `WASD` en el laberinto y teclado en pantalla en el Ahorcado.
+- **Anillos de enfoque visibles** (`:focus-visible`) en todos los controles interactivos.
+- **Lectores de pantalla**: los cambios de estado se anuncian con `role="status"` y todo control que solo muestra un ícono tiene una etiqueta accesible.
+- **`prefers-reduced-motion`**: animaciones y transiciones se reducen automáticamente si el sistema lo solicita.
+- **Responsive desde 375 px** con controles táctiles en el laberinto.
 
 ---
 
-## 🔍 SEO
+## 🔧 Stack técnico
 
-`src/models/site.ts` es la única fuente de títulos y descripciones por ruta: las entradas de los juegos se derivan de `GAME_CATALOG`, así el título del hub y el `<title>` no se desincronizan. `SITE_URL` es la fuente de verdad del dominio de producción.
-
-El hook `useDocumentMeta` aplica ese metadata en cada navegación y mantiene sincronizados `<title>`, el `meta[name="description"]`, `link[rel="canonical"]`, `og:url`, `og:title` y `og:description`, actualizando las etiquetas existentes en lugar de duplicarlas.
-
-`public/sitemap.xml` y `public/robots.txt` referencian el mismo dominio. `og:image` sigue pendiente porque todavía no hay una tarjeta social real.
+| Herramienta              | Versión | Uso                                                         |
+| ------------------------ | ------- | ----------------------------------------------------------- |
+| React                    | 19.3    | Interfaz de usuario y estado                                |
+| TypeScript               | 6.0     | Tipado estricto con `erasableSyntaxOnly` (sin enums)        |
+| Vite                     | 8.4     | Servidor de desarrollo, bundler y path aliases nativos      |
+| Tailwind CSS             | 4.3     | Estilos utility-first y design tokens (`@tailwindcss/vite`) |
+| React Router             | 8.5     | Rutas del hub, los juegos y las estadísticas                |
+| Zod                      | 4.6     | Validación de la persistencia y los datos derivados         |
+| react-icons              | 5.7     | Iconografía                                                 |
+| Vitest + Testing Library | 5.1     | Tests de modelos, reducers, hooks, páginas y rutas          |
+| ESLint + Prettier        | 10 / 3  | Linting y formateo automático                               |
+| Husky / lint-staged      | 9 / 17  | Hooks de pre-commit                                         |
 
 ---
 
 ## 🗺️ Roadmap
 
-| Fase | Alcance                                         | Estado |
-| ---- | ----------------------------------------------- | ------ |
-| 0    | Repo, toolchain, tokens, CI, deploy config      | ✅     |
-| 1    | Capa de dominio y motores de juego (sin React)  | ✅     |
-| 2    | Shell, router, hub y tema                       | ✅     |
-| 3    | Piedra Papel o Tijera (clásico y Lagarto/Spock) | ✅     |
-| 4    | Ahorcado                                        | ✅     |
-| 5    | Laberinto (con controles táctiles)              | ✅     |
-| 6    | Puntajes y estadísticas globales                | ✅     |
-| 7    | Accesibilidad, responsive, SEO y docs           | ✅     |
-| 8    | Deploy y cierre                                 | ⏳     |
+| Fase | Alcance                                          | Estado |
+| ---- | ------------------------------------------------ | ------ |
+| 0    | Repo, toolchain, tokens, CI y deploy config      | ✅     |
+| 1    | Capa de dominio y motores de juego (sin React)   | ✅     |
+| 2    | Shell, router, hub y tema                        | ✅     |
+| 3    | Piedra, Papel o Tijera (clásico y Lagarto/Spock) | ✅     |
+| 4    | Ahorcado                                         | ✅     |
+| 5    | Laberinto (con controles táctiles)               | ✅     |
+| 6    | Puntajes y estadísticas globales                 | ✅     |
+| 7    | Accesibilidad, responsive, SEO y docs            | ✅     |
+| 8    | Deploy y cierre                                  | ✅     |
 
 ---
 
@@ -148,14 +194,12 @@ Checklist en orden:
 
 ---
 
-## 🔀 Flujo de trabajo
+## 👤 Autor
 
-- Cada fase se desarrolla en `feat/phase-N` y se mergea **local** a `develop`.
-- `main` solo recibe PRs desde `develop`, con merge commit.
-- CI valida `typecheck`, `lint`, `format`, `test` y `build` en cada push a `main`/`develop` y en cada PR.
+Hecho por [@14BryanEspinoza](https://github.com/14BryanEspinoza).
 
 ---
 
-## 📄 Licencia
+## 📝 Licencia
 
-[MIT](LICENSE) © 2026 Bryan Espinoza
+MIT — libre para uso personal y educativo. Ver [LICENSE](LICENSE).

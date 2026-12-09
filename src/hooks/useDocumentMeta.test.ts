@@ -1,7 +1,7 @@
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGameEntry } from '@models/gameCatalog';
-import { absoluteUrl, NOT_FOUND_META } from '@models/site';
+import { absoluteUrl, NOT_FOUND_META, OG_IMAGE } from '@models/site';
 import { useDocumentMeta } from '@hooks/useDocumentMeta';
 
 const DESCRIPTION_SELECTOR = 'meta[name="description"]';
@@ -9,6 +9,10 @@ const CANONICAL_SELECTOR = 'link[rel="canonical"]';
 const OG_URL_SELECTOR = 'meta[property="og:url"]';
 const OG_TITLE_SELECTOR = 'meta[property="og:title"]';
 const OG_DESCRIPTION_SELECTOR = 'meta[property="og:description"]';
+const OG_IMAGE_SELECTOR = 'meta[property="og:image"]';
+const TWITTER_TITLE_SELECTOR = 'meta[name="twitter:title"]';
+const TWITTER_DESCRIPTION_SELECTOR = 'meta[name="twitter:description"]';
+const TWITTER_IMAGE_SELECTOR = 'meta[name="twitter:image"]';
 
 const hangman = getGameEntry('hangman');
 
@@ -33,6 +37,18 @@ const ogTitleMeta = () =>
 const ogDescriptionMeta = () =>
   document.head.querySelector<HTMLMetaElement>(OG_DESCRIPTION_SELECTOR);
 
+const ogImageMeta = () =>
+  document.head.querySelector<HTMLMetaElement>(OG_IMAGE_SELECTOR);
+
+const twitterTitleMeta = () =>
+  document.head.querySelector<HTMLMetaElement>(TWITTER_TITLE_SELECTOR);
+
+const twitterDescriptionMeta = () =>
+  document.head.querySelector<HTMLMetaElement>(TWITTER_DESCRIPTION_SELECTOR);
+
+const twitterImageMeta = () =>
+  document.head.querySelector<HTMLMetaElement>(TWITTER_IMAGE_SELECTOR);
+
 const seedHead = () => {
   for (const selector of [
     DESCRIPTION_SELECTOR,
@@ -40,6 +56,10 @@ const seedHead = () => {
     OG_URL_SELECTOR,
     OG_TITLE_SELECTOR,
     OG_DESCRIPTION_SELECTOR,
+    OG_IMAGE_SELECTOR,
+    TWITTER_TITLE_SELECTOR,
+    TWITTER_DESCRIPTION_SELECTOR,
+    TWITTER_IMAGE_SELECTOR,
   ]) {
     removeTags(selector);
   }
@@ -68,6 +88,26 @@ const seedHead = () => {
   ogDescription.setAttribute('property', 'og:description');
   ogDescription.content = 'Descripción inicial.';
   document.head.append(ogDescription);
+
+  const ogImage = document.createElement('meta');
+  ogImage.setAttribute('property', 'og:image');
+  ogImage.content = 'https://example.com/image.png';
+  document.head.append(ogImage);
+
+  const twitterTitle = document.createElement('meta');
+  twitterTitle.name = 'twitter:title';
+  twitterTitle.content = 'Título inicial';
+  document.head.append(twitterTitle);
+
+  const twitterDescription = document.createElement('meta');
+  twitterDescription.name = 'twitter:description';
+  twitterDescription.content = 'Descripción inicial.';
+  document.head.append(twitterDescription);
+
+  const twitterImage = document.createElement('meta');
+  twitterImage.name = 'twitter:image';
+  twitterImage.content = 'https://example.com/image.png';
+  document.head.append(twitterImage);
 };
 
 beforeEach(() => {
@@ -86,6 +126,10 @@ afterEach(() => {
   removeTags(OG_URL_SELECTOR);
   removeTags(OG_TITLE_SELECTOR);
   removeTags(OG_DESCRIPTION_SELECTOR);
+  removeTags(OG_IMAGE_SELECTOR);
+  removeTags(TWITTER_TITLE_SELECTOR);
+  removeTags(TWITTER_DESCRIPTION_SELECTOR);
+  removeTags(TWITTER_IMAGE_SELECTOR);
 });
 
 describe('useDocumentMeta', () => {
@@ -98,6 +142,10 @@ describe('useDocumentMeta', () => {
     expect(ogUrlMeta()?.content).toBe(absoluteUrl('/hangman'));
     expect(ogTitleMeta()?.content).toBe('Ahorcado — Games App');
     expect(ogDescriptionMeta()?.content).toBe(hangman.description);
+    expect(ogImageMeta()?.content).toBe(OG_IMAGE.url);
+    expect(twitterTitleMeta()?.content).toBe('Ahorcado — Games App');
+    expect(twitterDescriptionMeta()?.content).toBe(hangman.description);
+    expect(twitterImageMeta()?.content).toBe(OG_IMAGE.url);
   });
 
   it('updates the tags in place when the route changes', () => {
@@ -126,6 +174,20 @@ describe('useDocumentMeta', () => {
     );
     expect(document.head.querySelectorAll(CANONICAL_SELECTOR)).toHaveLength(1);
     expect(document.head.querySelectorAll(OG_URL_SELECTOR)).toHaveLength(1);
+    expect(document.head.querySelectorAll(OG_IMAGE_SELECTOR)).toHaveLength(1);
+    expect(document.head.querySelectorAll(TWITTER_TITLE_SELECTOR)).toHaveLength(
+      1,
+    );
+    expect(
+      document.head.querySelectorAll(TWITTER_DESCRIPTION_SELECTOR),
+    ).toHaveLength(1);
+    expect(document.head.querySelectorAll(TWITTER_IMAGE_SELECTOR)).toHaveLength(
+      1,
+    );
+    expect(twitterTitleMeta()?.content).toBe('Estadísticas — Games App');
+    expect(twitterDescriptionMeta()?.content).toBe(
+      'Tu historial de partidas guardado en este navegador.',
+    );
   });
 
   it('creates a missing description tag once', () => {
