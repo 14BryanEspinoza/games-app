@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ThemeToggle } from '@components/Atoms/ThemeToggle';
 import { useDocumentMeta } from '@hooks/useDocumentMeta';
@@ -56,6 +56,19 @@ export const AppLayout = () => {
             </NavLink>
 
             <NavLink
+              to="/daily"
+              className={({ isActive }) =>
+                `rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-surface-muted text-primary'
+                    : 'text-text-muted hover:text-text'
+                }`
+              }
+            >
+              Reto diario
+            </NavLink>
+
+            <NavLink
               to="/stats"
               className={({ isActive }) =>
                 `rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -79,7 +92,15 @@ export const AppLayout = () => {
         tabIndex={-1}
         className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 focus:outline-none sm:px-6"
       >
-        <Outlet />
+        <Suspense
+          fallback={
+            <p role="status" className="text-sm text-text-muted">
+              Cargando…
+            </p>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-muted">

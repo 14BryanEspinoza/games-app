@@ -24,9 +24,13 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'stats/reset' });
   };
 
+  const resetGame = (gameId: GameId) => {
+    dispatch({ type: 'stats/reset-game', gameId });
+  };
+
   return (
     <StatsContext.Provider
-      value={{ stats, status: loadResult.status, record, reset }}
+      value={{ stats, status: loadResult.status, record, reset, resetGame }}
     >
       {children}
     </StatsContext.Provider>

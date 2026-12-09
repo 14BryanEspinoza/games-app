@@ -1,6 +1,12 @@
 import type { Outcome } from '@models/game';
-import { RPS_CHOICES_BY_MODE } from '@models/rps';
-import type { RpsChoice, RpsMode, RpsRound, RpsState } from '@models/rps';
+import { RPS_BEST_OF_WINS, RPS_CHOICES_BY_MODE } from '@models/rps';
+import type {
+  RpsChoice,
+  RpsFormat,
+  RpsMode,
+  RpsRound,
+  RpsState,
+} from '@models/rps';
 
 const WINS_AGAINST: Record<RpsChoice, readonly RpsChoice[]> = {
   rock: ['scissors', 'lizard'],
@@ -16,8 +22,12 @@ export const resolveRps = (player: RpsChoice, computer: RpsChoice): Outcome => {
   return WINS_AGAINST[player].includes(computer) ? 'win' : 'loss';
 };
 
-export const createRpsState = (mode: RpsMode): RpsState => ({
+export const createRpsState = (
+  mode: RpsMode,
+  format: RpsFormat = 'endless',
+): RpsState => ({
   mode,
+  format,
   playerScore: 0,
   computerScore: 0,
   currentStreak: 0,
@@ -25,8 +35,14 @@ export const createRpsState = (mode: RpsMode): RpsState => ({
   rounds: [],
 });
 
+export const isRpsOver = (state: RpsState): boolean =>
+  state.format === 'best-of-5' &&
+  (state.playerScore >= RPS_BEST_OF_WINS ||
+    state.computerScore >= RPS_BEST_OF_WINS);
+
 export type RpsAction =
   | { type: 'round/play'; player: RpsChoice; computer: RpsChoice }
+  | { type: 'rps/format'; format: RpsFormat }
   | { type: 'rps/reset' };
 
 const isEmpty = (state: RpsState): boolean =>
@@ -39,6 +55,8 @@ const isEmpty = (state: RpsState): boolean =>
 export const rpsReducer = (state: RpsState, action: RpsAction): RpsState => {
   switch (action.type) {
     case 'round/play': {
+      if (isRpsOver(state)) return state;
+
       const allowed = RPS_CHOICES_BY_MODE[state.mode];
 
       if (
@@ -66,8 +84,11 @@ export const rpsReducer = (state: RpsState, action: RpsAction): RpsState => {
       };
     }
 
+    case 'rps/format':
+      return createRpsState(state.mode, action.format);
+
     case 'rps/reset':
-      return isEmpty(state) ? state : createRpsState(state.mode);
+      return isEmpty(state) ? state : createRpsState(state.mode, state.format);
 
     default: {
       const exhaustive: never = action;

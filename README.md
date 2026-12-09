@@ -32,6 +32,7 @@ pnpm lint          # ESLint (flat config)
 pnpm format:check  # Prettier
 pnpm test          # Tests (Vitest + Testing Library)
 pnpm build         # Build de producción (tsc -b + vite build)
+pnpm size          # Presupuesto del bundle (size-limit)
 ```
 
 > **Entorno requerido:** Node 26 (el CI lo fija) y pnpm 12.26 (`packageManager` en `package.json`).
@@ -41,12 +42,14 @@ pnpm build         # Build de producción (tsc -b + vite build)
 ## ✨ Características
 
 - **Hub de cuatro juegos** — las tarjetas del inicio se generan desde `GAME_CATALOG`, así el hub, las rutas y los títulos no se desincronizan.
-- **Piedra, Papel o Tijera** — duelo clásico de tres opciones y variante **Lagarto/Spock** de cinco, con marcador por ronda y racha actual y mejor racha.
-- **Ahorcado** — palabra aleatoria, revelado letra por letra, teclado en pantalla de la A a la Ñ, seis fallos permitidos y puntaje por partida.
+- **Reto diario** — un desafío por juego sembrado con la fecha (`YYYYMMDD`): el mismo laberinto y la misma palabra para todos, con resultados del día guardados y reinicio a medianoche.
+- **Piedra, Papel o Tijera** — duelo clásico de tres opciones y variante **Lagarto/Spock** de cinco, con formato sin límite o **mejor de 5** (primero a tres victorias), marcador por ronda y racha.
+- **Ahorcado** — más de 50 palabras con categoría y pista, revelado letra por letra, teclado en pantalla de la A a la Ñ, seis fallos permitidos y puntaje por partida.
 - **Laberinto** — tablero de 15×15 generado en cada partida, movimiento con flechas o `WASD`, controles táctiles, contador de movimientos y detección de salida.
-- **Estadísticas por juego** — partidas, victorias, derrotas, empates, mejor racha, racha actual y mejor puntaje, con tabla en `/stats`, estado vacío y borrado con confirmación.
-- **Persistencia segura** — almacenamiento versionado en `localStorage` (`games-app/stats:v1`), validación estricta con **Zod** y lectura del formato legacy sin versión; un payload corrupto o un navegador que bloquea el storage avisa sin romper la app.
+- **Estadísticas por juego** — partidas, victorias, derrotas, empates, mejor racha, racha actual y mejor puntaje, con tabla en `/stats`, estado vacío, borrado global y **reinicio por juego** con confirmación.
+- **Persistencia segura** — almacenamiento versionado en `localStorage` (`games-app/stats:v1` y `games-app/daily:v1`), validación estricta con **Zod** y lectura del formato legacy sin versión; un payload corrupto o un navegador que bloquea el storage avisa sin romper la app.
 - **Tema claro y oscuro** — tokens con `[data-theme='dark' | 'light']` en `<html>`, resuelto **antes del primer paint** con un script inline para evitar el flash, con oscuro por defecto.
+- **Code splitting por ruta** — el hub carga sin traer los juegos; cada pantalla se descarga con `React.lazy` y un fallback accesible dentro de `Suspense`.
 - **SEO por ruta** — títulos, descripciones, canonical, Open Graph y Twitter Card sincronizados en cada navegación, con sitemap, robots y tarjeta social.
 - **UX cuidada** — enlace de salto al contenido, foco gestionado al cambiar de ruta, anuncios con `role="status"` y respeto por `prefers-reduced-motion`.
 

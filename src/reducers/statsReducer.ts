@@ -1,5 +1,5 @@
 import type { GameId, Outcome } from '@models/game';
-import { emptyArcadeStats } from '@models/score';
+import { emptyArcadeStats, emptyGameStats } from '@models/score';
 import type { ArcadeStats, GameStats } from '@models/score';
 
 export const createStatsState = (): ArcadeStats => emptyArcadeStats();
@@ -11,6 +11,7 @@ export type StatsAction =
       outcome: Outcome;
       score?: number;
     }
+  | { type: 'stats/reset-game'; gameId: GameId }
   | { type: 'stats/reset' };
 
 const recordOutcome = (
@@ -46,6 +47,15 @@ export const statsReducer = (
             action.outcome,
             action.score,
           ),
+        },
+      };
+
+    case 'stats/reset-game':
+      return {
+        ...state,
+        games: {
+          ...state.games,
+          [action.gameId]: emptyGameStats(),
         },
       };
 

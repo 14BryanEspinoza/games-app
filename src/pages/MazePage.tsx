@@ -1,16 +1,37 @@
+import { useMemo } from 'react';
 import { FaUndo } from 'react-icons/fa';
-import { Link } from 'react-router';
-import { MazeBoard, MazeControls } from '@components';
+import { Link, useSearchParams } from 'react-router';
+import { DailyBanner } from '@components/Molecules/DailyBanner';
+import { MazeBoard } from '@components/Molecules/MazeBoard';
+import { MazeControls } from '@components/Molecules/MazeControls';
 import { useStats } from '@context';
+import { useDailyProgress } from '@hooks/useDailyProgress';
 import { useMazeGame } from '@hooks/useMazeGame';
 import { useMazeKeyboard } from '@hooks/useMazeKeyboard';
 import { getGameEntry } from '@models/gameCatalog';
+import { MAZE_SIZE } from '@models/maze';
+import { createDailyRandom, generateMaze } from '@utils';
 
 export const MazePage = () => {
   const game = getGameEntry('maze');
   const { record } = useStats();
+  const [searchParams] = useSearchParams();
+  const isDaily = searchParams.get('daily') === '1';
+  const { date, recordResult } = useDailyProgress();
+
+  const createMaze = useMemo(
+    () =>
+      isDaily ? () => generateMaze(MAZE_SIZE, createDailyRandom()) : undefined,
+    [isDaily],
+  );
+
   const { state, move, regenerate } = useMazeGame({
-    onOutcome: (outcome) => record('maze', outcome),
+    createMaze,
+    onOutcome: (outcome) => {
+      record('maze', outcome);
+
+      if (isDaily) recordResult('maze', outcome);
+    },
   });
 
   useMazeKeyboard(move, state.status === 'playing');
@@ -33,6 +54,8 @@ export const MazePage = () => {
           {game.description}
         </p>
       </header>
+
+      {isDaily && <DailyBanner date={date} />}
 
       <div
         role="status"

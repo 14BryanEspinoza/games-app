@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { StatsTable } from '@components';
+import { ResetGameButton } from '@components/Molecules/ResetGameButton';
+import { StatsTable } from '@components/Organisms/StatsTable';
 import { useStats } from '@context';
 import { GAME_CATALOG } from '@models/gameCatalog';
 
@@ -11,7 +12,7 @@ const WARNINGS = {
 } as const;
 
 export const StatsPage = () => {
-  const { stats, status, reset } = useStats();
+  const { stats, status, reset, resetGame } = useStats();
   const [confirming, setConfirming] = useState(false);
 
   const hasGames = GAME_CATALOG.some((game) => stats.games[game.id].played > 0);
@@ -50,6 +51,22 @@ export const StatsPage = () => {
         <p className="rounded-card border border-border bg-surface-muted/70 px-4 py-6 text-center text-sm text-text-muted">
           Todavía no jugaste ninguna partida.
         </p>
+      )}
+
+      {hasGames && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-text">Reiniciar un juego</h2>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {GAME_CATALOG.map((game) => (
+              <ResetGameButton
+                key={game.id}
+                gameTitle={game.title}
+                onReset={() => resetGame(game.id)}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">

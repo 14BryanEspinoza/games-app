@@ -95,4 +95,26 @@ describe('RpsPage', () => {
       screen.getByRole('link', { name: 'Volver al inicio' }),
     ).toHaveAttribute('href', '/');
   });
+
+  it('ends a best-of-5 match after three wins and disables the choices', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    renderPage('classic');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mejor de 5' }));
+
+    for (let round = 0; round < 3; round += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Papel' }));
+    }
+
+    expect(screen.getByText(/Ganaste la partida/)).toHaveTextContent('3–0');
+    expect(screen.getByRole('button', { name: 'Papel' })).toBeDisabled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /reiniciar marcador/i }),
+    );
+
+    expect(screen.getByLabelText('Puntaje tú')).toHaveTextContent('0');
+    expect(screen.getByRole('button', { name: 'Papel' })).toBeEnabled();
+  });
 });

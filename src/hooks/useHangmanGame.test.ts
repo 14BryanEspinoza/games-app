@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { HANGMAN_WORDS } from '@models/words';
 import type { Outcome } from '@models/game';
 import { useHangmanGame } from '@hooks/useHangmanGame';
 
@@ -152,7 +153,10 @@ describe('useHangmanGame', () => {
       result.current.newRound();
     });
 
-    expect(result.current.state.word).toBe('MODULAR');
+    const secondWord =
+      HANGMAN_WORDS[Math.floor(0.99 * HANGMAN_WORDS.length)].word;
+
+    expect(result.current.state.word).toBe(secondWord);
     expect(result.current.state.word).not.toBe('JAVASCRIPT');
     expect(result.current.state.guessed).toEqual([]);
     expect(result.current.state.mistakes).toBe(0);

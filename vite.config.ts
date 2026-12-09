@@ -22,5 +22,23 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: true,
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json-summary'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/main.tsx',
+        'src/router.tsx',
+        'src/**/index.ts',
+      ],
+      thresholds: {
+        statements: 88,
+        branches: 78,
+        functions: 92,
+        lines: 95,
+      },
+    },
   },
 });

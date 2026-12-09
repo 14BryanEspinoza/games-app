@@ -1,11 +1,39 @@
+/* eslint-disable react-refresh/only-export-components -- route table file */
+import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
-import { AppLayout } from '@components';
-import { HangmanPage } from '@/pages/HangmanPage';
+import { AppLayout } from '@components/Organisms/AppLayout';
 import { HomePage } from '@/pages/HomePage';
-import { MazePage } from '@/pages/MazePage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
-import { RpsPage } from '@/pages/RpsPage';
-import { StatsPage } from '@/pages/StatsPage';
+
+const DailyPage = lazy(() =>
+  import('@/pages/DailyPage').then((module) => ({
+    default: module.DailyPage,
+  })),
+);
+const HangmanPage = lazy(() =>
+  import('@/pages/HangmanPage').then((module) => ({
+    default: module.HangmanPage,
+  })),
+);
+const MazePage = lazy(() =>
+  import('@/pages/MazePage').then((module) => ({
+    default: module.MazePage,
+  })),
+);
+const NotFoundPage = lazy(() =>
+  import('@/pages/NotFoundPage').then((module) => ({
+    default: module.NotFoundPage,
+  })),
+);
+const RpsPage = lazy(() =>
+  import('@/pages/RpsPage').then((module) => ({
+    default: module.RpsPage,
+  })),
+);
+const StatsPage = lazy(() =>
+  import('@/pages/StatsPage').then((module) => ({
+    default: module.StatsPage,
+  })),
+);
 
 export const routes: RouteObject[] = [
   {
@@ -13,6 +41,7 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'daily', element: <DailyPage /> },
       { path: 'rps/classic', element: <RpsPage mode="classic" /> },
       { path: 'rps/advanced', element: <RpsPage mode="advanced" /> },
       { path: 'hangman', element: <HangmanPage /> },
