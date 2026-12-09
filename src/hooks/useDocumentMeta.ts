@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
-import { absoluteUrl, getPageMeta } from '@models/site';
+import { absoluteUrl, getPageMeta, OG_IMAGE } from '@models/site';
 
 const DESCRIPTION_SELECTOR = 'meta[name="description"]';
 const CANONICAL_SELECTOR = 'link[rel="canonical"]';
 const OG_URL_SELECTOR = 'meta[property="og:url"]';
 const OG_TITLE_SELECTOR = 'meta[property="og:title"]';
 const OG_DESCRIPTION_SELECTOR = 'meta[property="og:description"]';
+const OG_IMAGE_SELECTOR = 'meta[property="og:image"]';
+const TWITTER_TITLE_SELECTOR = 'meta[name="twitter:title"]';
+const TWITTER_DESCRIPTION_SELECTOR = 'meta[name="twitter:description"]';
+const TWITTER_IMAGE_SELECTOR = 'meta[name="twitter:image"]';
 
 const ensureMeta = (
   selector: string,
@@ -52,5 +56,16 @@ export const useDocumentMeta = (pathname: string): void => {
     ensureMeta(OG_TITLE_SELECTOR, 'property', 'og:title').content = meta.title;
     ensureMeta(OG_DESCRIPTION_SELECTOR, 'property', 'og:description').content =
       meta.description;
+    ensureMeta(OG_IMAGE_SELECTOR, 'property', 'og:image').content =
+      OG_IMAGE.url;
+    ensureMeta(TWITTER_TITLE_SELECTOR, 'name', 'twitter:title').content =
+      meta.title;
+    ensureMeta(
+      TWITTER_DESCRIPTION_SELECTOR,
+      'name',
+      'twitter:description',
+    ).content = meta.description;
+    ensureMeta(TWITTER_IMAGE_SELECTOR, 'name', 'twitter:image').content =
+      OG_IMAGE.url;
   }, [pathname]);
 };

@@ -9,6 +9,7 @@ import {
   DEFAULT_TITLE,
   getPageMeta,
   NOT_FOUND_META,
+  OG_IMAGE,
   ROUTE_META,
   SITE_URL,
 } from '@models/site';
@@ -65,5 +66,23 @@ describe('site URL', () => {
     for (const pathname of Object.keys(ROUTE_META)) {
       expect(sitemap).toContain(absoluteUrl(pathname));
     }
+  });
+});
+
+describe('social image', () => {
+  it('points at the public asset over the production origin', () => {
+    expect(OG_IMAGE.url).toBe('https://games-app-14be.vercel.app/og-image.png');
+    expect(OG_IMAGE.type).toBe('image/png');
+    expect(OG_IMAGE.alt.trim().length).toBeGreaterThan(0);
+  });
+
+  it('declares the real size of the published PNG', () => {
+    const png = readFileSync(
+      new URL('../../public/og-image.png', import.meta.url),
+    );
+
+    expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(OG_IMAGE.width);
+    expect(png.readUInt32BE(20)).toBe(OG_IMAGE.height);
   });
 });
